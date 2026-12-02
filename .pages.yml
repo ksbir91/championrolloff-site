@@ -1,0 +1,47 @@
+# Pages CMS (app.pagescms.org) — the form you use to edit prices and settings.
+# Saving a change here updates data/settings.json; Netlify then rebuilds the site.
+content:
+  - name: settings
+    label: Prices & business settings
+    type: file
+    path: data/settings.json
+    fields:
+      - name: business
+        label: Business details
+        type: object
+        fields:
+          - { name: name, label: Business name, type: string }
+          - { name: short_name, label: Short name (used in page titles), type: string }
+          - { name: phone, label: Phone number, type: string }
+          - { name: email, label: Email (optional), type: string }
+          - { name: region, label: Region you serve, type: string }
+          - { name: hours, label: "Hours (one per line, e.g. Mon–Fri: 7am–5pm)", type: text }
+          - { name: website, label: Website address, type: string }
+      - name: show_sample_price_notice
+        label: Show the yellow "sample prices" notice (turn off once prices are real)
+        type: boolean
+      - name: rental
+        label: Rental terms
+        type: object
+        fields:
+          - { name: included_days, label: Rental days included, type: number }
+          - { name: extra_day_price, label: Price per extra day ($), type: number }
+          - { name: overweight_price_per_ton, label: Overweight charge per ton ($), type: number }
+      - name: out_of_area_message
+        label: Message shown for ZIP codes you don't serve
+        type: text
+      - name: areas
+        label: Service areas & prices
+        type: object
+        list: true
+        fields:
+          - { name: name, label: Area name (also sets the page address), type: string }
+          - { name: towns, label: Towns / neighborhoods in this area, type: text }
+          - { name: zip_codes, label: ZIP codes (separate with commas), type: text }
+          - { name: price_3_yard, label: 3 yard price ($), type: number }
+          - { name: price_6_yard, label: 6 yard price ($), type: number }
+          - { name: price_10_yard, label: 10 yard price ($), type: number }
+          - { name: price_25_yard, label: 25 yard price ($), type: number }
+          - { name: price_40_yard, label: 40 yard price ($), type: number }
+          - { name: intro_paragraph_1, label: Area page — first paragraph, type: text }
+          - { name: intro_paragraph_2, label: Area page — second paragraph, type: text }

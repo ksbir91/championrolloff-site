@@ -1,0 +1,6 @@
+dist/
+preview/
+*.png
+*.zip
+__pycache__/
+shot.py
