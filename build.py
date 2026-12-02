@@ -87,6 +87,67 @@ def schema_business():
     if SITE["email"]: d["email"] = SITE["email"]
     return d
 
+
+ZONE_COLORS = ["#ff3048", "#3d8bff", "#ffb020", "#1fd1b5", "#b57bff", "#7bd23f"]
+CITIES = [("Lancaster", 34.698, -118.137), ("Palmdale", 34.579, -118.116), ("Santa Clarita", 34.392, -118.543),
+          ("Malibu", 34.036, -118.780), ("Long Beach", 33.770, -118.194), ("Pomona", 34.055, -117.750), ("Torrance", 33.836, -118.341),
+          ("Downtown LA", 34.050, -118.250), ("Pasadena", 34.148, -118.144)]
+REGIONS = [("SAN GABRIEL MOUNTAINS", 34.32, -117.98, "mtn"), ("SANTA MONICA MOUNTAINS", 34.115, -118.66, "mtn"), ("ANTELOPE VALLEY", 34.74, -118.42, "mtn"),
+           ("PACIFIC OCEAN", 33.80, -118.62, "sea"), ("ORANGE CO.", 33.73, -117.86, "co")]
+SHIELDS = {"5": "i", "10": "i", "405": "i", "110": "i", "210": "i", "605": "i", "710": "i", "105": "i", "101": "us", "14": "ca", "118": "ca", "134": "ca", "2": "ca", "60": "ca", "91": "ca"}
+def service_map(depth):
+    M = json.loads((ROOT / "data/la-county-map.json").read_text())
+    minx, maxy, k, sc = M["proj"]
+    pr = lambda lat, lon: ((lon - minx) * k * sc, (maxy - lat) * sc)
+    groups, legend, zinfo, zipidx, served = [], [], [], {}, set()
+    for i, z in enumerate(PRICING["zones"]):
+        c = ZONE_COLORS[i % len(ZONE_COLORS)]
+        href = L("service-areas/" + z["slug"] + "/", depth)
+        paths = "".join(f'<path data-zip="{c5}" d="{M["zips"][c5]}"><title>{c5} · {E(z["name"])}</title></path>' for c5 in z["zips"] if c5 in M["zips"])
+        for c5 in z["zips"]:
+            zipidx.setdefault(c5, {"z": i}); served.add(c5)
+        zinfo.append({"name": z["name"], "color": c, "href": href, "from": money(min(z["p"]))})
+        groups.append(f'<a href="{href}" class="zone" data-z="{i}" aria-label="{E(z["name"])}"><g fill="{c}">{paths}</g></a>')
+        legend.append(f'<a class="lg" href="{href}" data-z="{i}"><i style="background:{c};box-shadow:0 0 12px {c}"></i><span><b>{E(z["name"])}</b><small>From {money(min(z["p"]))} · {len(z["zips"])} ZIPs</small></span></a>')
+    (OUT / "assets/la-zips.json").write_text(json.dumps({c5: d for c5, d in M["zips"].items() if c5 not in served}, separators=(",", ":")))
+    data = {"zips": zipidx, "zones": zinfo, "centers": {c5: M["centers"][c5] for c5 in served if c5 in M["centers"]},
+            "allUrl": L("assets/la-zips.json", depth), "order": L("order/", depth), "phone": SITE["phone"], "tel": SITE["tel"]}
+    lbl = lambda x, y, inner, cls: f'<g class="lbl {cls}" data-x="{x:.1f}" data-y="{y:.1f}" transform="translate({x:.1f} {y:.1f})">{inner}</g>'
+    def city(n, x, y):
+        end = n == "Pomona"
+        return lbl(x, y, f'<circle r="3.2"/><text x="{-7 if end else 7}" y="4.5"' + (' text-anchor="end"' if end else '') + f'>{n}</text>', "city")
+    cities = "".join(city(n, *pr(la_, lo)) for n, la_, lo in CITIES)
+    regions = "".join(lbl(*pr(la_, lo), f'<text text-anchor="middle">{n}</text>', cls) for n, la_, lo, cls in REGIONS)
+    neighbors = "".join(f'<path d="{n["d"]}"/>' for n in M["neighbors"])
+    roads = "".join(f'<path class="{"maj" if r["major"] else "min"}" d="{r["d"]}"/>' for r in M["roads"])
+    seen, shields = set(), []
+    for r in sorted(M["roads"], key=lambda r: -len(r["d"])):
+        ref = str(r["ref"]); x, y = r["mid"]
+        if ref in SHIELDS and ref not in seen and 20 < x < M["w"] - 20 and 20 < y < M["h"] - 20:
+            seen.add(ref); kind = SHIELDS[ref]
+            shape = '<path d="M-11,-10H11V0Q11,8 0,12Q-11,8 -11,0Z"/>' if kind == "i" else '<rect x="-11" y="-9" width="22" height="18" rx="4"/>'
+            shields.append(lbl(x, y, f'{shape}<text y="4" text-anchor="middle">{ref}</text>', "shield " + kind))
+    hl = "".join(f'.mapwrap[data-hl="{i}"] .zone:not([data-z="{i}"]) g,.mapwrap[data-hl="{i}"] .lg:not([data-z="{i}"]){{opacity:.25}}' for i in range(len(PRICING["zones"])))
+    w, h = M["w"], M["h"]
+    return (f'<div class="mapwrap"><div class="mapside">'
+        f'<form class="zipfind" id="zipfind"><label for="areazip">Enter your ZIP code to see if we service you</label>'
+        f'<div class="zf"><input id="areazip" inputmode="numeric" maxlength="5" placeholder="e.g. 91401" autocomplete="postal-code"><button class="btn" type="submit">Find my area</button></div></form>'
+        f'<div id="zipresult" aria-live="polite"></div><div class="legend">{"".join(legend)}</div></div>'
+        f'<figure class="lamap"><svg viewBox="0 0 {w} {h}" role="img" aria-label="Map of Los Angeles County with Champion service areas color coded">'
+        '<defs><pattern id="waves" width="46" height="18" patternUnits="userSpaceOnUse"><path d="M0 9q11.5-7 23 0t23 0" fill="none" stroke="#173247" stroke-width="1.2"/></pattern>'
+        '<filter id="terrain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".022" numOctaves="4" seed="7"/>'
+        '<feColorMatrix values="0 0 0 0 .55  0 0 0 0 .6  0 0 0 0 .66  0 0 0 1.1 -.5"/><feComposite in2="SourceGraphic" operator="in"/></filter>'
+        '<filter id="glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur id="glowblur" stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
+        '<radialGradient id="vig" cx="50%" cy="55%" r="70%"><stop offset="60%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity=".45"/></radialGradient></defs>'
+        '<rect class="sea" width="100%" height="100%"/><rect width="100%" height="100%" fill="url(#waves)" opacity=".7"/>'
+        f'<g class="nb">{neighbors}</g><path class="county" d="{M["county"]}"/><path class="county tx" d="{M["county"]}" filter="url(#terrain)"/>'
+        f'<g id="others"></g><g class="zones" filter="url(#glow)">{"".join(groups)}</g>'
+        f'<g class="roads">{roads}</g><path class="county edge" d="{M["county"]}"/>'
+        f'<g class="labels">{regions}{"".join(shields)}{cities}</g><g id="fx"></g><rect width="100%" height="100%" fill="url(#vig)" pointer-events="none"/></svg>'
+        '<figcaption>ZIP boundaries: U.S. Census Bureau · Freeways: Natural Earth</figcaption></figure></div>'
+        f'<script type="application/json" id="mapdata">{json.dumps(data, separators=(",", ":"))}</script>'
+        f'<script src="{L("assets/areamap.js", depth)}"></script><style>{hl}</style>')
+
 def page(path, title, desc, body, depth, extra_head="", schema=None, active=None, noindex=False):
     canon = SITE["domain"] + "/" + path
     nav = "".join(f'<a href="{L(p, depth)}"{" aria-current=page" if p == active else ""}>{E(t)}</a>' for t, p in NAV)
@@ -163,6 +224,7 @@ def build():
     (OUT / "assets").mkdir(parents=True)
     shutil.copy(ROOT / "src/site.css", OUT / "assets/site.css")
     shutil.copy(ROOT / "src/order.js", OUT / "assets/order.js")
+    shutil.copy(ROOT / "src/areamap.js", OUT / "assets/areamap.js")
     (OUT / "assets/pricing.js").write_text("/* Prices and zones — generated by build.py */\nwindow.PRICING=" + json.dumps(PRICING, indent=1) + ";\n")
     (OUT / "favicon.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 64"><path d="M6 6h44v30c0 12-10 20-22 24C16 56 6 48 6 36z" fill="#c8102e"/><path d="M15 20l13 10 13-10v8L28 38 15 28z" fill="#fff"/><circle cx="28" cy="15" r="3" fill="#fff"/></svg>')
 
@@ -215,8 +277,10 @@ def build():
 
     # SERVICE AREAS HUB -----------------------------------------------
     hub = "".join(f'<div class="card"><h3><a href="{L("service-areas/"+z["slug"]+"/", d)}" style="color:inherit">{E(z["name"])}</a></h3><p>{E(z["places"])}.</p><p><b>From {money(min(z["p"]))}</b> · {len(z["zips"])} ZIP codes</p></div>' for z in PRICING["zones"])
-    body = f'''{crumb([("Service areas", "")], d)}<section class="pagehead"><div class="wrap"><h1>Service areas</h1><p class="lead">We deliver roll-off dumpsters across {SITE['region']}. Each area has its own pricing — pick yours to see sizes, prices and the ZIP codes we cover.</p></div></section>
-<section style="padding-bottom:60px"><div class="wrap"><div class="grid2" style="align-items:stretch">{hub}</div>
+    body = f'''<section class="maphero"><div class="wrap">{crumb([("Service areas", "")], d).replace('class="wrap crumb"','class="crumb"')}
+<h1>Where we deliver</h1><p class="lead">Roll-off dumpsters across {SITE['region']}. Enter your ZIP code and we'll show you exactly where you are — and what it costs.</p>
+{service_map(d)}</div></section>
+<section class="band steel"><div class="wrap"><h2>Prices by area</h2><div class="grid2" style="align-items:stretch">{hub}</div>
 <p class="lead" style="margin-top:28px">Don't see your area? Call or text <a href="tel:{SITE['tel']}">{SITE['phone']}</a> — we may still be able to help.</p></div></section>{cta(d)}'''
     write("service-areas/", page("service-areas/", f"Dumpster Rental Service Areas | {SITE['region']} | {SITE['short']}",
         f"Roll-off dumpster delivery across {SITE['region']}: the San Fernando Valley, Burbank, Glendale, Pasadena, Hollywood, Central LA, the Westside and Santa Monica.", body, d, active="service-areas/"))
