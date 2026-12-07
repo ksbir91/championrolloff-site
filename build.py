@@ -21,8 +21,8 @@ SIZES = [
   dict(y=3, short="Closets, small garage or yard jobs", tag="Small cleanouts", dims="6' × 4' × 4'", holds="About 20–30 trash bags", wt="Up to about 1,000 lbs", fit="Fits a driveway", w=58, h=26),
   dict(y=6, short="One room, small remodel, moving", tag="Room cleanouts", dims="6' × 5'8\" × 4'3\" (6' at back)", holds="About 40–60 trash bags", wt="Up to about 2,000 lbs", fit="Fits a driveway", w=70, h=34),
   dict(y=10, short="Low-boy: dirt, concrete, asphalt only", tag="Heavy materials", dims="16' × 8' × 2'", holds="Short walls for heavy loads", wt="Up to 10 tons (clean inert)", fit="Full-size driveway", w=150, h=14),
-  dict(y=25, short="Garage cleanouts, remodels, yard waste", tag="Most versatile", dims="18' × 8' × 4'", holds="Whole-garage or remodel volume", wt="Weight limit applies", fit="About 3–4 car lengths", w=164, h=30),
-  dict(y=40, short="Heavy remodeling and demolition", tag="Big projects", dims="20' × 8' × 6'", holds="Our largest container", wt="Weight limit applies", fit="About 3–4 car lengths", w=180, h=42),
+  dict(y=25, short="Garage cleanouts, remodels, yard waste", tag="Most versatile", dims="18' × 8' × 4'", holds="Whole-garage or remodel volume", wt="Up to 3 tons included", fit="About 3–4 car lengths", w=164, h=30),
+  dict(y=40, short="Heavy remodeling and demolition", tag="Big projects", dims="20' × 8' × 6'", holds="Our largest container", wt="Up to 4 tons included", fit="About 3–4 car lengths", w=180, h=42),
 ]
 slugify = lambda t: re.sub(r"-+", "-", re.sub(r"[^a-z0-9]+", "-", t.lower().replace("&", " "))).strip("-")
 R = CFG["rental"]
@@ -224,7 +224,7 @@ FAQS = [
  ("How much does a dumpster rental cost?", f"Prices depend on the size and where you are in {SITE['region']}. Every price includes delivery, pickup, {PRICING['incDays']} rental days and disposal up to the weight limit. Enter your ZIP on our order page to see your exact price."),
  ("What size dumpster do I need?", "A 3 or 6-yard handles a single room or small garage cleanout. A 25-yard fits most remodels and whole-garage jobs, and a 40-yard is for demolition and major renovations. Dirt, concrete and asphalt go in our 10-yard low-boy. Not sure? Text us a photo and we'll recommend one."),
  ("How long can I keep the dumpster?", f"Standard rentals include {PRICING['incDays']} days. Need longer? Extra days are {money(PRICING['extraDay'])} each — just text us."),
- ("What happens if I go over the weight limit?", f"Every load is weighed at the disposal site. Weight over the limit is billed at {money(PRICING['perTon'])} per ton, based on the scale ticket."),
+ ("What happens if I go over the weight limit?", f"The 25-yard includes up to 3 tons and the 40-yard up to 4 tons. Every load is weighed at the disposal site, and weight over the limit is billed at {money(PRICING['perTon'])} per ton, based on the scale ticket."),
  ("Do I need a permit?", "Not if the dumpster sits on your driveway or private property. A dumpster on a public street usually needs a city permit — we'll let you know before delivery."),
  ("Can I put dirt or concrete in any dumpster?", "Heavy materials like dirt, concrete, asphalt and rock go in the 10-yard low-boy only. Its short walls make loading easy, and keeping the load clean keeps your disposal cost down."),
  ("Do you work with contractors, events and film productions?", f"Yes. We schedule drop-offs, swaps and pickups around your job, your call times and your location's rules anywhere in {SITE['region']}."),
