@@ -24,7 +24,7 @@ function drop(cx,cy,color){
   const s=cur[2]/FW*1.9;
   fx.innerHTML=`<g transform="translate(${cx} ${cy}) scale(${s})"><ellipse class="dust" rx="26" ry="7" fill="#fff" opacity="0"/>
   <circle class="ring" r="18" fill="none" stroke="${color}" stroke-width="3"/>
-  <g class="can"><ellipse cx="0" cy="3" rx="30" ry="5" fill="#000" opacity=".35"/><polygon points="-26,-30 26,-30 26,-4 -18,-4" fill="#c8102e" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><rect x="-28" y="-33" width="56" height="5" rx="1" fill="#8c0a20"/>
+  <g class="can"><ellipse cx="0" cy="3" rx="30" ry="5" fill="#000" opacity=".35"/><polygon points="-26,-30 26,-30 26,-4 -18,-4" fill="#5b6573" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><rect x="-28" y="-33" width="56" height="5" rx="1" fill="#3d4550"/>
   <text y="-12" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="9.5" fill="#fff">CHAMPION</text>
   <circle cx="-16" cy="-1" r="3.4" fill="#111418"/><circle cx="16" cy="-1" r="3.4" fill="#111418"/></g></g>`;
   if(reduce)fx.querySelector(".can").style.animation="none"}

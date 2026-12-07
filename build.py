@@ -47,32 +47,31 @@ def L(path, depth):
 
 def can(w, h):
     x0 = (200 - w) / 2; y0 = 58 - h
-    return (f'<svg viewBox="0 0 200 70" aria-hidden="true"><polygon points="{x0},{y0} {x0+w},{y0} {x0+w},58 {x0+10},58" fill="#c8102e"/>'
-            f'<rect x="{x0-2}" y="{y0-3}" width="{w+4}" height="4" fill="#9e0b23"/>'
+    return (f'<svg viewBox="0 0 200 70" aria-hidden="true"><polygon points="{x0},{y0} {x0+w},{y0} {x0+w},58 {x0+10},58" fill="#5b6573"/>'
+            f'<rect x="{x0-2}" y="{y0-3}" width="{w+4}" height="4" fill="#454e5a"/>'
             f'<rect x="{x0+4}" y="58" width="{w-8}" height="4" fill="#2b3138"/>'
             f'<circle cx="{x0+14}" cy="64" r="5" fill="#111418"/><circle cx="{x0+w-14}" cy="64" r="5" fill="#111418"/></svg>')
 
 LOGO = '''<svg viewBox="0 0 300 64" role="img" aria-label="Champion Roll Off and Disposal">
-<path d="M6 6h44v30c0 12-10 20-22 24C16 56 6 48 6 36z" fill="#c8102e"/>
+<path d="M6 6h44v30c0 12-10 20-22 24C16 56 6 48 6 36z" fill="#5b6573"/>
 <path d="M15 20l13 10 13-10v8L28 38 15 28z" fill="#fff"/><circle cx="28" cy="15" r="3" fill="#fff"/>
 <text x="62" y="36" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="36" fill="#111418" letter-spacing=".5">CHAMPION</text>
-<text x="63" y="56" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="700" font-size="15.5" fill="#c8102e" letter-spacing="1.6">ROLL OFF &amp; DISPOSAL</text></svg>'''
+<text x="63" y="56" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="700" font-size="15.5" fill="#5b6573" letter-spacing="1.6">ROLL OFF &amp; DISPOSAL</text></svg>'''
 
 TRUCK = '''<svg class="truck" viewBox="0 0 600 330" role="img" aria-label="Champion roll-off truck carrying a red dumpster">
-<defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e01a3a"/><stop offset="1" stop-color="#a80c26"/></linearGradient>
+<defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d8794"/><stop offset="1" stop-color="#555e6a"/></linearGradient>
 <linearGradient id="cab" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfd5db"/></linearGradient></defs>
 <rect x="0" y="292" width="600" height="38" fill="#1b2026"/><g fill="#3a424b"><rect x="20" y="309" width="60" height="5"/><rect x="140" y="309" width="60" height="5"/><rect x="260" y="309" width="60" height="5"/><rect x="380" y="309" width="60" height="5"/><rect x="500" y="309" width="60" height="5"/></g>
 <ellipse cx="300" cy="294" rx="280" ry="9" fill="#000" opacity=".45"/>
 <rect x="34" y="236" width="490" height="16" rx="3" fill="#2b3138"/>
 <polygon points="26,108 412,108 412,234 66,234" fill="url(#cg)"/>
-<rect x="20" y="100" width="398" height="12" rx="2" fill="#8c0a20"/><rect x="26" y="112" width="386" height="4" fill="#ff4d66" opacity=".55"/>
+<rect x="20" y="100" width="398" height="12" rx="2" fill="#3d4550"/><rect x="26" y="112" width="386" height="4" fill="#a7b0bb" opacity=".55"/>
 <g fill="#000" opacity=".14"><rect x="96" y="116" width="7" height="118"/><rect x="166" y="116" width="7" height="118"/><rect x="266" y="116" width="7" height="118"/><rect x="336" y="116" width="7" height="118"/></g>
-<text x="219" y="186" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="58" fill="#fff" letter-spacing="1">CHAMPION</text>
-<text x="219" y="212" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="700" font-size="17" fill="#ffd9de" letter-spacing="2.4">ROLL OFF &amp; DISPOSAL</text>
+<image href="__LOGOWHITE__" x="99" y="128" width="240" height="95" preserveAspectRatio="xMidYMid meet"/>
 <rect x="414" y="96" width="9" height="84" rx="3" fill="#9aa3ab"/>
 <path d="M430 246V156q0-10 10-10h62q10 0 16 9l20 36h22q14 0 14 14v41z" fill="url(#cab)"/>
 <path d="M444 160h52q6 0 9 5l16 28h-77z" fill="#4d6577"/><path d="M448 164h22v25h-26z" fill="#6c8597" opacity=".6"/>
-<rect x="503" y="204" width="14" height="4" rx="2" fill="#8d969e"/><rect x="430" y="214" width="144" height="5" fill="#c8102e"/>
+<rect x="503" y="204" width="14" height="4" rx="2" fill="#8d969e"/><rect x="430" y="214" width="144" height="5" fill="#5b6573"/>
 <rect x="566" y="230" width="22" height="16" rx="3" fill="#8d969e"/><circle cx="572" cy="214" r="5" fill="#ffd970"/>
 <g><circle cx="112" cy="262" r="30" fill="#0b0d10"/><circle cx="112" cy="262" r="12" fill="#9aa3ab"/><circle cx="182" cy="262" r="30" fill="#0b0d10"/><circle cx="182" cy="262" r="12" fill="#9aa3ab"/><circle cx="386" cy="262" r="30" fill="#0b0d10"/><circle cx="386" cy="262" r="12" fill="#9aa3ab"/><circle cx="526" cy="262" r="30" fill="#0b0d10"/><circle cx="526" cy="262" r="12" fill="#9aa3ab"/></g>
 </svg>'''
@@ -81,7 +80,7 @@ NAV = [("Sizes & Prices", "dumpster-sizes-prices/"), ("Service Areas", "service-
 
 def schema_business():
     d = {"@context": "https://schema.org", "@type": "LocalBusiness", "name": SITE["name"], "url": SITE["domain"] + "/",
-         "telephone": SITE["tel"],
+         "telephone": SITE["tel"], "logo": SITE["domain"] + "/assets/img/logo-navy.png",
          "areaServed": [{"@type": "Place", "name": z["name"]} for z in PRICING["zones"]] + [{"@type": "AdministrativeArea", "name": SITE["region"]}],
          "description": f"Roll-off dumpster rental in {SITE['region']}: 3, 6, 10, 25 and 40 yard dumpsters."}
     if SITE["email"]: d["email"] = SITE["email"]
@@ -134,7 +133,7 @@ def service_map(depth):
         f'<div class="zf"><input id="areazip" inputmode="numeric" maxlength="5" placeholder="e.g. 91401" autocomplete="postal-code"><button class="btn" type="submit">Find my area</button></div></form>'
         f'<div id="zipresult" aria-live="polite"></div><div class="legend">{"".join(legend)}</div></div>'
         f'<figure class="lamap"><svg viewBox="0 0 {w} {h}" role="img" aria-label="Map of Los Angeles County with Champion service areas color coded">'
-        '<defs><pattern id="waves" width="46" height="18" patternUnits="userSpaceOnUse"><path d="M0 9q11.5-7 23 0t23 0" fill="none" stroke="#173247" stroke-width="1.2"/></pattern>'
+        '<defs><pattern id="waves" width="46" height="18" patternUnits="userSpaceOnUse"><path d="M0 9q11.5-7 23 0t23 0" fill="none" stroke="#173a6b" stroke-width="1.2"/></pattern>'
         '<filter id="terrain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".022" numOctaves="4" seed="7"/>'
         '<feColorMatrix values="0 0 0 0 .55  0 0 0 0 .6  0 0 0 0 .66  0 0 0 1.1 -.5"/><feComposite in2="SourceGraphic" operator="in"/></filter>'
         '<filter id="glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur id="glowblur" stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
@@ -160,17 +159,17 @@ def page(path, title, desc, body, depth, extra_head="", schema=None, active=None
 <title>{E(title)}</title><meta name="description" content="{E(desc)}">
 <link rel="canonical" href="{canon}">{'<meta name="robots" content="noindex">' if noindex else ''}
 <meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:url" content="{canon}"><meta property="og:type" content="website"><meta property="og:site_name" content="{E(SITE['name'])}">
-<link rel="icon" href="{L('favicon.svg', depth)}" type="image/svg+xml">
+<link rel="icon" href="{L('favicon.png', depth)}" type="image/png"><link rel="apple-touch-icon" href="{L('apple-touch-icon.png', depth)}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{L('assets/site.css', depth)}">{extra_head}{sch}
 </head><body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="hdr"><div class="wrap"><a class="brand" href="{L('', depth)}">{LOGO}</a>
+<header class="hdr"><div class="wrap"><a class="brand" href="{L('', depth)}"><img src="{L('assets/img/logo-navy.png', depth)}" alt="{E(SITE['name'])}" width="131" height="52"></a>
 <nav class="nav" aria-label="Main">{nav}</nav><a class="btn sm call" href="tel:{SITE['tel']}">Call / Text {SITE['phone']}</a></div></header>
 <main id="main">{body}</main>
 <footer class="ftr"><div class="wrap">
-<div><a href="{L('', depth)}" style="display:inline-block;background:#fff;border-radius:6px;padding:6px 10px;margin-bottom:12px">{LOGO.replace('<svg ', '<svg style="height:40px;width:auto" ', 1)}</a>
+<div><a href="{L('', depth)}" class="flogo"><img src="{L('assets/img/logo-white.png', depth)}" alt="{E(SITE['name'])}" width="176" height="70"></a>
 <p>Roll-off dumpster rental for homeowners, contractors, events and productions across {SITE['region']}.</p></div>
 <div><h4>Contact</h4><a href="tel:{SITE['tel']}">Call / text {SITE['phone']}</a>{email}<p style="margin-top:8px">{hours}</p></div>
 <div><h4>Service areas</h4>{areas}<a href="{L('service-areas/', depth)}">All areas</a></div>
@@ -225,18 +224,19 @@ def build():
     shutil.copy(ROOT / "src/site.css", OUT / "assets/site.css")
     shutil.copy(ROOT / "src/order.js", OUT / "assets/order.js")
     shutil.copy(ROOT / "src/areamap.js", OUT / "assets/areamap.js")
+    shutil.copytree(ROOT / "src/img", OUT / "assets/img")
     (OUT / "assets/pricing.js").write_text("/* Prices and zones — generated by build.py */\nwindow.PRICING=" + json.dumps(PRICING, indent=1) + ";\n")
-    (OUT / "favicon.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 64"><path d="M6 6h44v30c0 12-10 20-22 24C16 56 6 48 6 36z" fill="#c8102e"/><path d="M15 20l13 10 13-10v8L28 38 15 28z" fill="#fff"/><circle cx="28" cy="15" r="3" fill="#fff"/></svg>')
+    shutil.copy(ROOT / "src/img/favicon.png", OUT / "favicon.png"); shutil.copy(ROOT / "src/img/apple-touch-icon.png", OUT / "apple-touch-icon.png")
 
     # HOME -------------------------------------------------------------
     d = 0
     areas = "".join(f'<a class="area" href="{L("service-areas/"+z["slug"]+"/", d)}"><h3>{E(z["name"])}</h3><p>{E(z["places"])}</p></a>' for z in PRICING["zones"])
-    body = f'''<section class="hero"><div class="wrap"><div>
+    body = f'''<section class="photohero"><div class="ph" style="background-image:url('{L('assets/img/hero-truck-wide.jpg', d)}')" role="img" aria-label="Champion roll-off truck delivering a dumpster in Los Angeles"><div class="phin">
 <div class="kicker">Roll-off dumpsters · {SITE['region']}</div>
 <h1>Dumpster rental in {SITE['region']}</h1>
 <p class="lead">3 to 40 yard roll-off dumpsters delivered to your home, job site, event or production. Upfront prices by ZIP code, on-time drop-offs, and a real person on the phone every time.</p>
 <div class="ctas"><a class="btn" href="{L('order/', d)}">Order online</a><a class="btn ghost" href="tel:{SITE['tel']}">Call / Text {SITE['phone']}</a></div>
-{zipbox(d)}</div><div class="art">{TRUCK}</div></div></section>
+{zipbox(d)}</div></div></section>
 <div class="stripe"><div class="wrap"><div><b>5 sizes</b><span>3 to 40 yards</span></div><div><b>Price by ZIP</b><span>See it before you book</span></div><div><b>Local crew</b><span>{SITE['region']}</span></div><div><b>Real people</b><span>Call or text anytime</span></div></div></div>
 <section class="band"><div class="wrap"><h2>Pick your dumpster size</h2><p class="lead">Not sure which one? Text us a photo of the project and we'll tell you — no paying for space you don't need.</p>{size_cards(d)}</div></section>
 <section class="band steel"><div class="wrap"><h2>How it works</h2><div class="grid4">
@@ -294,7 +294,7 @@ def build():
         body = f'''{crumb([("Service areas", "service-areas/"), (z["name"], "")], d)}
 <section class="hero"><div class="wrap"><div><div class="kicker">Local dumpster rental</div><h1>Dumpster rental in {E(z["name"])}</h1>
 <p class="lead">Roll-off dumpsters from 3 to 40 yards, delivered to {E(z["places"])}.</p>
-<div class="ctas"><a class="btn" href="{L('order/', d)}">Order online</a><a class="btn ghost" href="tel:{SITE['tel']}">Call / Text {SITE['phone']}</a></div>{zipbox(d)}</div><div class="art">{TRUCK}</div></div></section>
+<div class="ctas"><a class="btn" href="{L('order/', d)}">Order online</a><a class="btn ghost" href="tel:{SITE['tel']}">Call / Text {SITE['phone']}</a></div>{zipbox(d)}</div><div class="art">{TRUCK.replace('__LOGOWHITE__', L('assets/img/logo-white.png', d))}</div></div></section>
 <section class="band"><div class="wrap grid2" style="align-items:start"><div class="prose"><h2>Your local dumpster company</h2>{"".join(f"<p>{E(p)}</p>" for p in z["intro"])}</div>
 <div class="card"><h3>{E(z["name"])} prices</h3><div class="scroll" style="margin-top:10px"><table><tbody>{"".join(f'<tr><td>{s["y"]} yard</td><td>{E(s["short"])}</td><td class="r"><b>{money(z["p"][i])}</b></td></tr>' for i, s in enumerate(SIZES))}</tbody></table></div>
 <p style="margin-top:12px;font-size:15px;color:var(--mut)">Includes delivery, pickup and {PRICING['incDays']} days.</p>{'<p class="sample">Sample prices shown for preview.</p>' if SAMPLE_PRICES else ''}</div></div></section>
@@ -341,19 +341,19 @@ def build():
 .zip{display:flex;gap:10px;flex-wrap:wrap}.zip input{max-width:210px;font-size:22px;font-weight:700;letter-spacing:.05em}
 .szs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .sz{border:2px solid var(--line);border-radius:10px;padding:14px;background:#fff;text-align:left;cursor:pointer;color:var(--ink);font:inherit;display:flex;flex-direction:column;gap:4px}
-.sz[aria-pressed=true]{border-color:var(--red);background:#fff3f4;box-shadow:inset 0 0 0 1px var(--red)}.sz[disabled]{opacity:.4;cursor:not-allowed}
+.sz[aria-pressed=true]{border-color:var(--red);background:#f0f2f4;box-shadow:inset 0 0 0 1px var(--red)}.sz[disabled]{opacity:.4;cursor:not-allowed}
 .sz .y{font:800 32px/1 "Barlow Condensed",sans-serif}.sz .y small{font-size:16px;color:var(--mut)}
 .sz .u{font-size:14px;color:var(--mut);min-height:42px}.sz .p{font:800 24px "Barlow Condensed",sans-serif}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:30px;padding:9px 15px;font:500 16px Barlow,sans-serif;cursor:pointer;min-height:44px}
-.chip[aria-pressed=true]{border-color:var(--red);background:#fff3f4;color:var(--redd);font-weight:700}
+.chip[aria-pressed=true]{border-color:var(--red);background:#f0f2f4;color:var(--redd);font-weight:700}
 .g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 .note{font-size:15px;color:var(--mut);margin-top:8px}
 .ticket{position:sticky;top:96px;background:var(--ink);color:#fff;border-radius:12px;padding:24px;border-top:8px solid var(--red)}
 .ticket h3{font-size:24px;margin:0 0 10px;text-transform:uppercase}
 .ticket .row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed rgba(255,255,255,.2);font-size:16px}
 .ticket .row span:first-child{color:#aab2ba}.ticket .row span:last-child{text-align:right;font-weight:600}
-.stamp{display:inline-block;border:2px solid #ff5a6e;color:#ff5a6e;font:800 16px "Barlow Condensed",sans-serif;text-transform:uppercase;padding:3px 10px;border-radius:4px;transform:rotate(-3deg);transform-origin:left;margin:0 0 12px 3px}
+.stamp{display:inline-block;border:2px solid #aeb8c6;color:#aeb8c6;font:800 16px "Barlow Condensed",sans-serif;text-transform:uppercase;padding:3px 10px;border-radius:4px;transform:rotate(-3deg);transform-origin:left;margin:0 0 12px 3px}
 .total{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px}.total b{font:800 clamp(36px,5vw,48px) "Barlow Condensed",sans-serif}
 .ticket .btn{width:100%;margin-top:14px}.ticket .btn[disabled]{opacity:.45;cursor:not-allowed}
 .ticket .fine{font-size:14px;color:#aab2ba;margin:10px 0 0}
