@@ -381,11 +381,30 @@ def build():
 .ticket .btn{width:100%;margin-top:14px}.ticket .btn[disabled]{opacity:.45;cursor:not-allowed}
 .ticket .fine{font-size:14px;color:#aab2ba;margin:10px 0 0}
 .done h2{color:#fff;font-size:34px;margin:4px 0 10px}.done .btn{width:auto;margin-right:8px}.done .btn.line{color:#fff!important;box-shadow:inset 0 0 0 2px #fff}
+.ordhero{position:relative;background:var(--navyd) center 60%/cover no-repeat;color:#fff;padding:clamp(46px,7vw,90px) 0 clamp(40px,6vw,70px);margin-bottom:28px}
+.ordhero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,22,52,.93) 0%,rgba(5,22,52,.8) 40%,rgba(5,22,52,.2) 80%)}
+.ordhero .wrap{position:relative}.ordhero h1{color:#fff;margin:0}.ordhero .lead{color:#dbe3ee;max-width:560px;margin:14px 0 18px}
+.ordperks{list-style:none;display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:0}.ordperks li{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:30px;padding:6px 14px;font-weight:600;font-size:15px}
+.sz .pic{display:block;aspect-ratio:8/5;background:#fff center/contain no-repeat;margin:-6px -6px 6px;border-radius:6px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.step details.more{margin-top:12px;border:0;padding:0}.more summary{font:600 16px Barlow,sans-serif;color:var(--navy);padding:6px 0 6px 22px;border:0}.more summary::after{left:0;right:auto;top:2px;font-size:20px}.more textarea{margin-top:6px}
+.paybox{border:1px solid var(--line);background:#f7f9fb;border-radius:10px;padding:16px}
+.paylogo{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:#2f6b3a;margin-bottom:8px}
+.cardf{height:46px;border:2px solid var(--line);border-radius:8px;background:#fff;padding:0 12px;display:flex;align-items:center;color:#98a2ad;font-size:16px}
+.cardf iframe{width:100%;height:42px;border:0}
+.tpic{background:#fff center/contain no-repeat;aspect-ratio:8/5;border-radius:8px;margin:0 0 14px}
+.done .ref{font:700 15px Barlow,sans-serif;color:#aab2ba}
+.paid{display:inline-block;background:#1f7a3a;color:#fff;font:800 16px "Barlow Condensed",sans-serif;text-transform:uppercase;padding:4px 12px;border-radius:4px;margin-bottom:10px}
 @media(max-width:880px){.ord{grid-template-columns:minmax(0,1fr)}.ticket{position:static}}
-@media(max-width:560px){.g2{grid-template-columns:minmax(0,1fr)}.zip input{max-width:none}}
+@media(max-width:560px){.g2{grid-template-columns:minmax(0,1fr)}.g3{grid-template-columns:1fr 1fr}.g3>div:last-child{grid-column:1/-1}.zip input{max-width:none}}
 </style>'''
-    body = f'''{crumb([("Order online", "")], d)}<section class="pagehead"><div class="wrap"><h1>Order a dumpster</h1>
-<p class="lead">Enter your ZIP code to see your price. No payment online — a real person confirms every order by phone or text before delivery.</p>{'<p class="sample">Sample prices shown for preview — replace before launch.</p>' if SAMPLE_PRICES else ''}</div></section>
+    PAY = CFG.get("payments", {})
+    pay_on = bool(PAY.get("online_payments") and PAY.get("stax_web_payments_token"))
+    ocfg = json.dumps({"pay": pay_on, "token": PAY.get("stax_web_payments_token", "") if pay_on else "", "fn": "/.netlify/functions/charge",
+                       "img": {s["y"]: L(f"assets/img/sizes/{s['y']}-yard.jpg", d) for s in SIZES}})
+    body = f'''{crumb([("Order online", "")], d)}<section class="ordhero" style="background-image:url('{L('assets/img/order/header.jpg', d)}')"><div class="wrap"><h1>Order a dumpster</h1>
+<p class="lead">See your price by ZIP, pick a size and pay securely online. A real person still calls or texts to confirm your delivery window.</p>
+<ul class="ordperks"><li>Delivery &amp; pickup included</li><li>{PRICING['incDays']} days included</li><li>Secure card payment</li></ul>{'<p class="sample">Sample prices shown for preview — replace before launch.</p>' if SAMPLE_PRICES else ''}</div></section>
 <div class="wrap ord">
 <form id="orderform" name="order" method="POST" data-netlify="true" netlify-honeypot="bot-field" novalidate>
 <input type="hidden" name="form-name" value="order"><p class="hp"><label>Leave this empty <input name="bot-field"></label></p>
@@ -393,16 +412,21 @@ def build():
 <section class="step"><h2><span class="n">1</span>Where's it going?</h2><label for="zip">Delivery ZIP code</label>
 <div class="zip"><input id="zip" name="zip" inputmode="numeric" maxlength="5" placeholder="91401" autocomplete="postal-code"><button type="button" class="btn" id="chk">Check price</button></div><div id="zmsg" aria-live="polite"></div></section>
 <section class="step lock" id="s2"><h2><span class="n">2</span>Pick a size</h2><div class="szs" id="sizes"></div><label>What's going in it?</label><div class="chips" id="mats"></div><p class="note" id="matnote"></p></section>
-<section class="step lock" id="s3"><h2><span class="n">3</span>Dates &amp; placement</h2>
-<div class="g2"><div><label for="d1">Delivery date</label><input type="date" id="d1" name="delivery-date"></div><div><label for="d2">Pickup date (optional)</label><input type="date" id="d2" name="pickup-date"></div></div>
-<label for="addr">Street address</label><input id="addr" name="address" autocomplete="street-address" placeholder="Street address, city">
-<label>Where should we place it?</label><div class="chips" id="place"></div><p class="note" id="plnote"></p></section>
+<section class="step lock" id="s3"><h2><span class="n">3</span>Delivery</h2>
+<div class="g2"><div><label for="d1">Delivery date</label><input type="date" id="d1" name="delivery-date"></div><div><label for="addr">Street address</label><input id="addr" name="address" autocomplete="address-line1" placeholder="1234 Main St"></div></div>
+<div class="g2"><div><label for="city">City</label><input id="city" name="city" autocomplete="address-level2" placeholder="Van Nuys"></div><div><label>Where should we place it?</label><div class="chips" id="place"></div></div></div><p class="note" id="plnote"></p></section>
 <section class="step lock" id="s4"><h2><span class="n">4</span>Your details</h2>
 <div class="g2"><div><label for="nm">Full name</label><input id="nm" name="name" autocomplete="name"></div><div><label for="ph">Mobile phone</label><input id="ph" name="phone" type="tel" autocomplete="tel"></div></div>
-<label for="em">Email</label><input id="em" name="email" type="email" autocomplete="email">
-<label for="nt">Anything we should know?</label><textarea id="nt" name="notes" rows="3" placeholder="Gate code, tight driveway, overhead wires…"></textarea></section>
+<label for="em">Email (for your receipt)</label><input id="em" name="email" type="email" autocomplete="email">
+<details class="more"><summary>Add a note for the driver</summary><textarea id="nt" name="notes" rows="3" placeholder="Gate code, tight driveway, overhead wires…"></textarea></details></section>
+<section class="step lock" id="s5"><h2><span class="n">5</span>Payment</h2>
+<div class="paybox"><div class="paylogo"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 1 4 4v6c0 5.5 3.4 10.7 8 12 4.6-1.3 8-6.5 8-12V4l-8-3zm-1.2 15.2-4-4 1.4-1.4 2.6 2.6 5.6-5.6 1.4 1.4-7 7z"/></svg>Secure checkout · processed by Stax</div>
+<label>Card number</label><div class="cardf" id="card-number"></div>
+<div class="g3"><div><label for="cmo">Exp. month</label><select id="cmo"></select></div><div><label for="cyr">Exp. year</label><select id="cyr"></select></div><div><label>CVV</label><div class="cardf" id="card-cvv"></div></div></div>
+<p class="note" id="paynote"></p></div>
+<input type="hidden" name="payment-status" id="f-paystat"><input type="hidden" name="transaction-id" id="f-txn"><input type="hidden" name="order-ref" id="f-ref"></section>
 </form><aside class="ticket" id="ticket" aria-live="polite"></aside></div>
-<script src="{L('assets/pricing.js', d)}"></script><script src="{L('assets/order.js', d)}"></script>'''
+<script>window.ORDERCFG={ocfg};</script>{'<script src="https://staxjs.staxpayments.com/staxjs-captcha.js"></script>' if pay_on else ''}<script src="{L('assets/pricing.js', d)}"></script><script src="{L('assets/order.js', d)}"></script>'''
     write("order/", page("order/", f"Order a Dumpster Online | Prices by ZIP Code | {SITE['short']}",
         f"See your dumpster rental price by ZIP code and request delivery in about a minute. 3–40 yard roll-offs across {SITE['region']}.", body, d, extra_head=order_css, active="order/"))
 
