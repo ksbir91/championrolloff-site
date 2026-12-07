@@ -19,7 +19,7 @@ SITE = dict(name=B["name"], short=B.get("short_name") or B["name"], domain=(B.ge
 SAMPLE_PRICES = bool(CFG.get("show_sample_price_notice"))
 SIZES = [
   dict(y=3, short="Closets, small garage or yard jobs", tag="Small cleanouts", dims="6' × 4' × 4'", holds="About 20–30 trash bags", wt="Up to about 1,000 lbs", fit="Fits a driveway", w=58, h=26),
-  dict(y=6, short="One room, small remodel, moving", tag="Room cleanouts", dims="6' × 6' × 6'", holds="About 40–60 trash bags", wt="Up to about 2,000 lbs", fit="Fits a driveway", w=70, h=34),
+  dict(y=6, short="One room, small remodel, moving", tag="Room cleanouts", dims="6' × 5'8\" × 4'3\" (6' at back)", holds="About 40–60 trash bags", wt="Up to about 2,000 lbs", fit="Fits a driveway", w=70, h=34),
   dict(y=10, short="Low-boy: dirt, concrete, asphalt only", tag="Heavy materials", dims="16' × 8' × 2'", holds="Short walls for heavy loads", wt="Up to 10 tons (clean inert)", fit="Full-size driveway", w=150, h=14),
   dict(y=25, short="Garage cleanouts, remodels, yard waste", tag="Most versatile", dims="18' × 8' × 4'", holds="Whole-garage or remodel volume", wt="Weight limit applies", fit="About 3–4 car lengths", w=164, h=30),
   dict(y=40, short="Heavy remodeling and demolition", tag="Big projects", dims="20' × 8' × 6'", holds="Our largest container", wt="Weight limit applies", fit="About 3–4 car lengths", w=180, h=42),
@@ -147,6 +147,19 @@ def service_map(depth):
         f'<script type="application/json" id="mapdata">{json.dumps(data, separators=(",", ":"))}</script>'
         f'<script src="{L("assets/areamap.js", depth)}"></script><style>{hl}</style>')
 
+def mini_map(depth):
+    M = json.loads((ROOT / "data/la-county-map.json").read_text())
+    minx, maxy, k, sc = M["proj"]
+    zones = "".join(f'<a href="{L("service-areas/"+z["slug"]+"/", depth)}"><g fill="{ZONE_COLORS[i % len(ZONE_COLORS)]}"><title>{E(z["name"])}</title>' + "".join(f'<path d="{M["zips"][c]}"/>' for c in z["zips"] if c in M["zips"]) + '</g></a>' for i, z in enumerate(PRICING["zones"]))
+    xs = [M["centers"][c][0] for z in PRICING["zones"] for c in z["zips"] if c in M["centers"]]
+    ys = [M["centers"][c][1] for z in PRICING["zones"] for c in z["zips"] if c in M["centers"]]
+    pad = 70; x0, x1, y0, y1 = min(xs) - pad, max(xs) + pad, min(ys) - pad, max(ys) + pad
+    w = x1 - x0; h = max(y1 - y0, w * 0.72); y0 = (y0 + y1) / 2 - h / 2
+    return (f'<figure class="minimap"><svg viewBox="{x0:.0f} {y0:.0f} {w:.0f} {h:.0f}" role="img" aria-label="Map of Champion service areas in Los Angeles County">'
+            f'<rect x="{x0-500:.0f}" y="{y0-500:.0f}" width="{w+1000:.0f}" height="{h+1000:.0f}" fill="#0a2346"/>'
+            f'<g class="nb">{"".join(f"<path d=\"{n["d"]}\"/>" for n in M["neighbors"])}</g><path class="cty" d="{M["county"]}"/>'
+            f'<g class="zz">{zones}</g><g class="rd">{"".join(f"<path d=\"{r["d"]}\"/>" for r in M["roads"] if r["major"])}</g></svg></figure>')
+
 def page(path, title, desc, body, depth, extra_head="", schema=None, active=None, noindex=False):
     canon = SITE["domain"] + "/" + path
     nav = "".join(f'<a href="{L(p, depth)}"{" aria-current=page" if p == active else ""}>{E(t)}</a>' for t, p in NAV)
@@ -177,11 +190,14 @@ def page(path, title, desc, body, depth, extra_head="", schema=None, active=None
 <div class="legal">© 2026 {E(SITE['name'])}. All rights reserved.</div></div></footer>
 </body></html>'''
 
-def size_cards(depth, link=True, prices=None):
+def size_cards(depth, link=True, prices=None, folder="sizes", alt="dumpster from"):
     out = []
     for i, s in enumerate(SIZES):
         price = f'<div class="from">From <b>{money(prices[i] if prices else FROM[i])}</b></div>'
-        inner = (f'<div class="yd">{s["y"]}<small> yard</small></div>{can(s["w"], s["h"])}<span class="tag">{E(s["tag"])}</span>'
+        ph = ROOT / f"src/img/{folder}/{s['y']}-yard.jpg"
+        pic = (f'<img class="sizephoto" src="{L(f"assets/img/{folder}/{s[chr(121)]}-yard.jpg", depth)}" alt="{s["y"]} yard {alt} {E(SITE["name"])}" width="1000" height="625" loading="lazy">'
+               if ph.exists() else can(s["w"], s["h"]))
+        inner = (f'<div class="yd">{s["y"]}<small> yard</small></div>{pic}<span class="tag">{E(s["tag"])}</span>'
                  f'<ul><li><b>Best for:</b> {E(s["short"])}</li><li>{E(s["dims"])}</li><li>{E(s["wt"])}</li><li>{E(s["fit"])}</li></ul>{price}')
         out.append(f'<a class="size" href="{L("dumpster-sizes-prices/", depth)}#size-{s["y"]}">{inner}</a>' if link else f'<div class="size" id="size-{s["y"]}">{inner}</div>')
     note = '<p class="sample">Sample prices shown for preview — replace before launch.</p>' if SAMPLE_PRICES else ""
@@ -239,19 +255,25 @@ def build():
 {zipbox(d)}</div></div></section>
 <div class="stripe"><div class="wrap"><div><b>5 sizes</b><span>3 to 40 yards</span></div><div><b>Price by ZIP</b><span>See it before you book</span></div><div><b>Local crew</b><span>{SITE['region']}</span></div><div><b>Real people</b><span>Call or text anytime</span></div></div></div>
 <section class="band"><div class="wrap"><h2>Pick your dumpster size</h2><p class="lead">Not sure which one? Text us a photo of the project and we'll tell you — no paying for space you don't need.</p>{size_cards(d)}</div></section>
-<section class="band steel"><div class="wrap"><h2>How it works</h2><div class="grid4">
-<div class="card"><div class="num">1</div><h3>Get your price</h3><p>Enter your ZIP online or call. Pick a size and tell us what's going in it.</p></div>
-<div class="card"><div class="num">2</div><h3>We confirm</h3><p>A real person calls or texts to confirm the details and delivery window.</p></div>
-<div class="card"><div class="num">3</div><h3>We deliver</h3><p>Your dumpster lands where you need it — driveway, job site or street.</p></div>
-<div class="card"><div class="num">4</div><h3>We haul it away</h3><p>Text us when you're done. We pick it up and handle disposal.</p></div></div></div></section>
-<section class="band"><div class="wrap"><h2>Who we work with</h2><div class="grid3">
-<div class="card"><h3>Homeowners</h3><p>Garage and estate cleanouts, remodels, roofing, yard projects and moves — with driveway-friendly sizes.</p></div>
-<div class="card"><h3>Contractors</h3><p>Construction and demolition debris, 10-yard low-boys for dirt and concrete, and quick swap-outs on long jobs.</p></div>
-<div class="card"><h3>Events &amp; productions</h3><p>Drop-offs and pickups scheduled around your call times, permits and tight LA locations.</p></div></div></div></section>
-<section class="band steel"><div class="wrap"><h2>Where we deliver</h2><p class="lead">Local pricing for every part of {SITE['region']} we serve.</p><div class="grid4">{areas}</div></div></section>
-<section class="band"><div class="wrap grid2"><div><h2>What can go in a dumpster?</h2><p class="lead">Most household, remodel and yard debris is fine. Hazardous materials are not.</p><a class="btn line" href="{L('faq/', d)}">Read the full FAQ</a></div>
-<div class="yesno"><div class="yes"><h3>Yes</h3><ul>{"".join(f"<li>{E(x)}</li>" for x in YES[:4])}</ul></div><div class="no"><h3>No</h3><ul>{"".join(f"<li>{E(x)}</li>" for x in NO[:4])}</ul></div></div></div></section>
-{cta(d)}'''
+<section class="band steel"><div class="wrap"><h2>How it works</h2><p class="lead">From quote to haul-away in four steps.</p><div class="flow">
+<div class="fstep"><div class="fart withticket" style="background-image:url('{L('assets/img/home/step-price.jpg', d)}')" role="img" aria-label="Two Champion roll-off trucks with loaded containers at the yard"><div class="ticket-mini"><span>ZIP</span><b>91401</b><span>25 yard</span><b class="price">$700</b></div></div><div class="ftxt"><span class="fnum">1</span><h3>Get your price</h3><p>Enter your ZIP online or call. Pick a size and tell us what's going in it.</p></div></div>
+<div class="fstep"><div class="fart withchat" style="background-image:url('{L('assets/img/home/step-confirm.jpg', d)}')" role="img" aria-label="Champion truck with a front-load bin strapped on, heading to a customer"><div class="bubble in">Is Tuesday morning OK for the drop?</div><div class="bubble out">Perfect, see you then!</div></div><div class="ftxt"><span class="fnum">2</span><h3>We confirm</h3><p>A real person calls or texts to confirm the details and delivery window.</p></div></div>
+<div class="fstep"><div class="fart" style="background-image:url('{L('assets/img/home/step-deliver.jpg', d)}')" role="img" aria-label="Champion truck rolling a dumpster off at a home in Los Angeles"></div><div class="ftxt"><span class="fnum">3</span><h3>We deliver</h3><p>Your dumpster lands where you need it — driveway, job site or street.</p></div></div>
+<div class="fstep"><div class="fart" style="background-image:url('{L('assets/img/home/step-haul.jpg', d)}')" role="img" aria-label="Champion truck hauling away a loaded roll-off dumpster"></div><div class="ftxt"><span class="fnum">4</span><h3>We haul it away</h3><p>Text us when you're done. We pick it up and handle disposal.</p></div></div>
+</div></div></section>
+<section class="band"><div class="wrap"><h2>Who we work with</h2><p class="lead">One local company for every kind of cleanup.</p><div class="tiles">
+<a class="tile" href="{L('order/', d)}"><div class="timg" style="background-image:url(\'{L('assets/img/who/homeowners.jpg', d)}\')"></div><div class="tin"><span class="tk">Homeowners</span><h3>Cleanouts, remodels &amp; moves</h3><p>Garage and estate cleanouts, roofing and yard projects — with driveway-friendly sizes.</p></div></a>
+<a class="tile" href="{L('order/', d)}"><div class="timg" style="background-image:url(\'{L('assets/img/who/contractors.jpg', d)}\')"></div><div class="tin"><span class="tk">Contractors</span><h3>Job sites that keep moving</h3><p>Construction and demo debris, low-boys for dirt and concrete, quick swap-outs on long jobs.</p></div></a>
+<a class="tile" href="{L('order/', d)}"><div class="timg" role="img" aria-label="Champion roll-off dumpsters staged in a lot with the downtown LA skyline behind them" style="background-image:url(\'{L('assets/img/who/events.jpg', d)}\')"></div><div class="tin"><span class="tk">Events &amp; productions</span><h3>On time, on location</h3><p>Drop-offs and pickups around your call times, permits and tight LA locations.</p></div></a>
+</div></div></section>
+<section class="band navyband"><div class="wrap areawrap"><div><h2>Where we deliver</h2><p class="lead">Local pricing for every part of {SITE['region']} we serve. Tap an area to see its prices, or find your ZIP on the full map.</p>
+<div class="arealist">{"".join(f'<a href="{L("service-areas/"+z["slug"]+"/", d)}"><i style="background:{ZONE_COLORS[i % len(ZONE_COLORS)]}"></i><span><b>{E(z["name"])}</b><small>From {money(min(z["p"]))}</small></span></a>' for i, z in enumerate(PRICING["zones"]))}</div>
+<a class="btn" href="{L('service-areas/', d)}">Find my ZIP on the map</a></div>{mini_map(d)}</div></section>
+<section class="band"><div class="wrap split"><div class="splitimg" style="background-image:url('{L('assets/img/home/loaded.jpg', d)}')" role="img" aria-label="Champion front-load truck on a hillside road"></div><div><h2>What can go in a dumpster?</h2><p class="lead">Most household, remodel and yard debris is fine. Hazardous materials are not.</p>
+<div class="yesno"><div class="yes"><h3>Yes</h3><ul>{"".join(f"<li>{E(x)}</li>" for x in YES[:4])}</ul></div><div class="no"><h3>No</h3><ul>{"".join(f"<li>{E(x)}</li>" for x in NO[:4])}</ul></div></div>
+<a class="btn line" href="{L('faq/', d)}" style="margin-top:18px">Read the full FAQ</a></div></div></section>
+<section class="ctaphoto" style="background-image:url('{L('assets/img/home/cta.jpg', d)}')"><div class="wrap"><h2>Ready when you are</h2><p>Talk to a real person — we answer our own calls and texts.</p>
+<div class="ctas"><a class="btn white" href="tel:{SITE['tel']}">Call / Text {SITE['phone']}</a><a class="btn ghost" href="{L('order/', d)}">Order online</a></div></div></section>'''
     write("", page("", f"Dumpster Rental {SITE['region']} | {SITE['name']}",
         f"Roll-off dumpster rental in {SITE['region']}: 3, 6, 10, 25 & 40 yard dumpsters with upfront prices by ZIP code. Order online or call/text {SITE['phone']}.",
         body, d, schema=[schema_business()]))
@@ -262,7 +284,8 @@ def build():
     zrows = "".join(f'<tr><td><a href="{L("service-areas/"+z["slug"]+"/", d)}">{E(z["name"])}</a></td>' + "".join(f'<td class="r">{money(p)}</td>' for p in z["p"]) + "</tr>" for z in PRICING["zones"])
     body = f'''{crumb([("Sizes & prices", "")], d)}<section class="pagehead"><div class="wrap"><h1>Dumpster sizes &amp; prices</h1>
 <p class="lead">Five roll-off sizes, from a 3-yard for a closet cleanout to a 40-yard for full demolition. Every price includes delivery, pickup, {PRICING['incDays']} rental days and disposal up to the weight limit.</p></div></section>
-<section style="padding-bottom:40px"><div class="wrap">{size_cards(d, link=False)}</div></section>
+<section style="padding-bottom:40px"><div class="wrap">{size_cards(d, link=False, folder="sizes/photo", alt="dumpster delivered by")}</div></section>
+
 <section class="band steel"><div class="wrap"><h2>Price by area</h2><p class="lead">Your price depends on where the dumpster is going. Find your area below, or <a href="{L('order/', d)}">enter your ZIP code</a>.</p>
 <div class="scroll"><table><thead><tr><th>Area</th>{"".join(f'<th class="r">{s["y"]} yd</th>' for s in SIZES)}</tr></thead><tbody>{zrows}</tbody></table></div></div></section>
 <section class="band"><div class="wrap"><h2>Compare sizes</h2><p class="lead">Dimensions are approximate.</p>
