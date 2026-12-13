@@ -1,0 +1,44 @@
+{
+  "version": "2026",
+  "sections": [
+    [
+      "Rental Duration",
+      "The standard rental duration is seven (7) consecutive days (one week), unless otherwise agreed to in writing. If Customer wishes to have the dumpster picked up before the full rental duration expires, a requested pickup date must be specified at the time of ordering. If an early pickup is requested after delivery and prior to the expiration of the rental period, pickup will be scheduled based on Champion Roll Off & Disposal’s next available pickup date. Same-day or specific pickup times are not guaranteed."
+    ],
+    [
+      "Prohibited & Restricted Materials (California)",
+      "Hazardous waste, liquids, paint, oil, solvents, asbestos, batteries, tires, appliances, mattresses, electronics (e-waste), medical waste, radioactive materials, or any materials prohibited by California law, CalRecycle regulations, or landfill rules are strictly prohibited. Customer is responsible for all related fines and disposal costs."
+    ],
+    [
+      "Placement, Access & Permits",
+      "Customer is responsible for permits, clear access, and securing the dumpster. Company is not responsible for surface damage unless caused by gross negligence. Customer is responsible for the container and all of its contents for the entire duration of the rental period, from the time of delivery until the dumpster is picked up by Champion Roll Off & Disposal."
+    ],
+    [
+      "Use of Dumpster",
+      "Contents must not exceed the top rim. Lids must be able to fully close (3 and 6 yard dumpsters). Overloaded materials will be unloaded at the drivers discretion to ensure safe and secure transportation from rental location to landfill, transfer station or yard. No relocation of dumpster without Company approval. Dumpster must be loaded safely and evenly. Customer is responsible for securing dumpster against unauthorized use."
+    ],
+    [
+      "Tonnage, Weather & Public Access Responsibility",
+      "Customer accepts full responsibility for all disposal overweight and over tonnage charges incurred. This includes, but is not limited to, weight increases caused by rain, moisture, mud, or other weather conditions, as well as materials placed in the dumpster by third parties. No adjustments or credits will be issued. Customer acknowledges that disposal weights are determined by the receiving landfill or transfer station and agrees that such weight tickets constitute final and conclusive proof of disposal tonnage for billing purposes. Disposal weight tickets issued by the landfill or transfer station shall be deemed final and binding, with no adjustments, credits, or disputes permitted once invoiced."
+    ],
+    [
+      "Cancellation & Trip Charges",
+      "Cancellations must be made within twenty-four (24) hours of the scheduled rental or delivery date. A cancellation fee equal to fifty percent (50%) of the rental cost will be charged for failed or refused deliveries, including but not limited to: inadequate space for delivery vehicle or dumpster placement, on-site cancellation, or Customer’s inability to accept delivery upon arrival. Failed pickup attempts due to blocked access, overfilled dumpsters, unsafe conditions, or Customer-caused delays may result in a dry run fee of one hundred fifty dollars ($150) or twenty-five percent (25%) of the dumpster rental cost, whichever is greater."
+    ],
+    [
+      "Loss, Theft & Damage",
+      "Customer is responsible for loss, theft, fire damage, vandalism, or misuse of the dumpster while on site, excluding normal wear and tear."
+    ],
+    [
+      "Indemnity",
+      "Customer agrees to indemnify, defend, and hold harmless Champion Roll Off & Disposal from all claims, damages, injuries, fines, penalties, or legal actions arising from the placement, use, contents, or removal of the dumpster."
+    ]
+  ],
+  "non_payment": [
+    "Champion Roll Off & Disposal reserves the right to refuse pickup or removal of the dumpster if payment is not received in full.",
+    "If disposal overages, overweight charges, prohibited item fees, or any additional charges are not paid when due, the dumpster may be returned to the Customer’s location with its contents, including but not limited to waste materials, debris, and refuse originally collected.",
+    "Pickup or disposal will not be completed until all outstanding balances are paid in full, including base rental fees, disposal charges, overages, trip charges, and any applicable penalties.",
+    "Customer remains fully responsible for the container and all contents during any delay caused by non-payment."
+  ],
+  "acknowledgment": "I certify that for the property listed in my order, I am the property owner, have power of attorney for the owner, or am an authorized contractor/broker with the legal right to act for the owner in this matter, and that I have read or had the opportunity to read the Champion Roll Off and Disposal dumpster rental agreement and agree to accept all terms and conditions."
+}

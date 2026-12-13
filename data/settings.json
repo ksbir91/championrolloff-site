@@ -229,5 +229,6 @@
         "dry_run_fee_minimum": 150,
         "dry_run_fee_percent": 25,
         "cancel_notice_hours": 24
-    }
+    },
+    "agreement_version": "2026"
 }

@@ -34,7 +34,7 @@ function missing(){
   if(!O.zone)return"Enter your ZIP code";if(O.size===null)return"Pick a size";if(O.mat===null)return"Tell us what's going in it";
   if(!$("d1").value||!$("addr").value.trim()||!$("city").value.trim())return"Add the delivery date and address";
   if(!$("nm").value.trim().includes(" "))return"Add your first and last name";if($("ph").value.replace(/\D/g,"").length<10)return"Add your mobile number";
-  if(!/\S+@\S+\.\S+/.test($("em").value))return"Add your email for the receipt";if(!cardOk())return"Enter your card details";return"";
+  if(!/\S+@\S+\.\S+/.test($("em").value))return"Add your email for the receipt";if(!cardOk())return"Enter your card details";if(!$("agree1").checked)return"Agree to the rental agreement";if(!$("agree2").checked)return"Authorize the card";return"";
 }
 function ticket(){
   const t=$("ticket");
@@ -70,16 +70,16 @@ async function saveForm(){
 }
 async function submit(e){
   e.preventDefault();if(missing()||O.busy)return;
-  O.busy=true;O.err="";ticket();O.ref=O.id.slice(0,8).toUpperCase();$("f-ref").value=O.ref;
+  O.busy=true;O.err="";ticket();O.ref=O.id.slice(0,8).toUpperCase();$("f-ref").value=O.ref;$("f-agreedat").value=new Date().toISOString();
   if(O.demo){await new Promise(r=>setTimeout(r,700));O.ok=true;O.sent=true;O.busy=false;return ticket()}
   const parts=$("nm").value.trim().split(/\s+/);
   try{
     const pm=await stax.tokenize({firstname:parts[0].slice(0,50),lastname:parts.slice(1).join(" ").slice(0,50),method:"card",month:$("cmo").value,year:$("cyr").value,
       phone:$("ph").value,email:$("em").value,address_1:$("addr").value,address_city:$("city").value,address_state:"CA",address_zip:O.zip,address_country:"USA"});
-    const r=await fetch(C.fn,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({payment_method_id:pm.id,zip:O.zip,size:SIZES[O.size].y,material:MATS[O.mat],order_id:O.id})});
+    const r=await fetch(C.fn,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({payment_method_id:pm.id,zip:O.zip,size:SIZES[O.size].y,material:MATS[O.mat],order_id:O.id,agreed:$("agree1").checked,card_auth:$("agree2").checked,agreed_at:$("f-agreedat").value})});
     const d=await r.json().catch(()=>({}));
     if(!r.ok||!d.ok)throw new Error(d.error||"Payment didn't go through. You have not been charged.");
-    $("f-paystat").value="PAID "+money(d.total);$("f-txn").value=d.transaction_id||"";
+    $("f-paystat").value="PAID "+money(d.total);$("f-txn").value=d.transaction_id||"";$("f-pm").value=pm.id||"";$("f-cust").value=pm.customer_id||(pm.customer&&pm.customer.id)||"";
     O.ok=await saveForm();O.sent=true;
   }catch(err){O.err=(err&&err.message)||"Please check your card details and try again.";}
   O.busy=false;ticket();
@@ -96,6 +96,7 @@ $("orderform").addEventListener("submit",submit);
 $("zip").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();check()}});
 $("zip").addEventListener("input",e=>{e.target.value=e.target.value.replace(/\D/g,"");if(e.target.value.length===5)check()});
 ["d1","addr","city","nm","ph","em"].forEach(i=>$(i).addEventListener("input",ticket));
+["agree1","agree2"].forEach(i=>$(i).addEventListener("change",ticket));
 $("d1").min=new Date().toISOString().slice(0,10);
 setupPayment();
 const m=location.hash.match(/^#zip-(\d{5})$/);

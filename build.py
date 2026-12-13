@@ -197,7 +197,7 @@ def page(path, title, desc, body, depth, extra_head="", schema=None, active=None
 <p>Roll-off dumpster rental for homeowners, contractors, events and productions across {SITE['region']}.</p></div>
 <div><h4>Contact</h4><a href="tel:{SITE['tel']}">Call / text {SITE['phone']}</a>{email}<p style="margin-top:8px">{hours}</p></div>
 <div><h4>Service areas</h4>{areas}<a href="{L('service-areas/', depth)}">All areas</a></div>
-<div><h4>Dumpsters</h4><a href="{L('dumpster-sizes-prices/', depth)}">Sizes &amp; prices</a><a href="{L('order/', depth)}">Order online</a><a href="{L('faq/', depth)}">FAQ</a><a href="{L('contact/', depth)}">Contact</a></div>
+<div><h4>Dumpsters</h4><a href="{L('dumpster-sizes-prices/', depth)}">Sizes &amp; prices</a><a href="{L('order/', depth)}">Order online</a><a href="{L('faq/', depth)}">FAQ</a><a href="{L('rental-terms/', depth)}">Rental terms</a><a href="{L('contact/', depth)}">Contact</a></div>
 <div class="legal">© 2026 {E(SITE['name'])}. All rights reserved.</div></div></footer>
 </body></html>'''
 
@@ -232,6 +232,8 @@ def write(path, content):
     f.parent.mkdir(parents=True, exist_ok=True); f.write_text(content)
 
 POL = CFG["policies"]
+AGR = json.loads((ROOT / "data/rental-agreement.json").read_text())
+CARD_AUTH = "I authorize Champion Roll Off & Disposal to charge the card I enter for this rental and for any additional charges under the rental agreement, including overweight, extra time, trip or dry run fees and prohibited-item fees."
 FAQ_GROUPS = [
  ("Pricing & ordering", [
   ("How much does a dumpster rental cost?", f"Prices depend on the size and where you are in {SITE['region']}. Every price includes delivery, pickup, {PRICING['incDays']} rental days and disposal up to the weight limit. Enter your ZIP on our order page to see your exact price."),
@@ -361,6 +363,26 @@ def build():
             f"Roll-off dumpster rental in {z['name']} from {money(min(z['p']))}. 3–40 yard dumpsters delivered to {z['places'].split(',')[0]} and nearby. Call or text {SITE['phone']}.",
             body, d, schema=[schema_business(), fs], active="service-areas/"))
 
+    # RENTAL TERMS ------------------------------------------------------
+    d = 1
+    fees = "".join(f"<li>{x}</li>" for x in [
+        "Base rental fee: the price shown for your size and area at checkout.",
+        f"Included rental period: {PRICING['incDays']} days. Each extra week: {money(PRICING['extraWeek'])}.",
+        "Weight included: " + "; ".join(f"{s['y']} yard {tons_text(s['tons']).replace('Up to ', 'up to ').replace(' included', '')}" for s in SIZES) + ".",
+        f"Over tonnage: {per_ton_text()} (the rate for your area is shown at checkout).",
+        "3 and 6 yard dumpsters: no concrete or dirt."])
+    secs = "".join(f"<h2>{n}. {E(h)}</h2><p>{E(t)}</p>" for n, (h, t) in enumerate(AGR["sections"], start=3))
+    body = f'''{crumb([("Rental terms", "")], d)}<section class="pagehead"><div class="wrap"><h1>Dumpster rental agreement</h1>
+<p class="lead">Every Champion rental is covered by these terms. Questions? Call or text <a href="tel:{SITE['tel']}">{SITE['phone']}</a> — or read the plain-English version in our <a href="{L('faq/', d)}">FAQ</a>.</p></div></section>
+<section style="padding-bottom:60px"><div class="wrap"><div class="terms"><p class="tver">{SITE['name']} · {AGR['version']} rental agreement</p>
+<h2>1. Dumpster &amp; Rental Details</h2><p>Your dumpster size, delivery address, delivery date and any requested pickup date are the ones in your order.</p>
+<h2>2. Fees &amp; Payment Terms</h2><ul>{fees}</ul>{secs}
+<h2>Credit Card Authorization</h2><p>{E(CARD_AUTH)}</p>
+<h2>Non-Payment, Overages &amp; Refused Pickup</h2>{"".join(f"<p>{E(x)}</p>" for x in AGR["non_payment"])}
+<h2>Customer Acknowledgment</h2><p>{E(AGR["acknowledgment"])}</p></div></div></section>{cta(d)}'''
+    write("rental-terms/", page("rental-terms/", f"Dumpster Rental Agreement & Terms | {SITE['short']}",
+        f"The rental terms for every {SITE['name']} roll-off dumpster: rental period, prohibited materials, weight, cancellations and fees.", body, d))
+
     # FAQ ---------------------------------------------------------------
     d = 1
     fs = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in FAQS]}
@@ -419,6 +441,7 @@ def build():
 .sz .pic{display:block;aspect-ratio:8/5;background:#fff center/contain no-repeat;margin:-6px -6px 6px;border-radius:6px}
 .g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
 .step details.more{margin-top:12px;border:0;padding:0}.more summary{font:600 16px Barlow,sans-serif;color:var(--navy);padding:6px 0 6px 22px;border:0}.more summary::after{left:0;right:auto;top:2px;font-size:20px}.more textarea{margin-top:6px}
+.agree{display:grid;gap:10px;margin-top:14px}.agree label{display:flex;gap:10px;align-items:flex-start;font-size:15px;font-weight:400;line-height:1.45;cursor:pointer;margin:0}.agree input{width:20px;height:20px;flex:none;margin-top:2px;accent-color:var(--navy)}
 .paybox{border:1px solid var(--line);background:#f7f9fb;border-radius:10px;padding:16px}
 .paylogo{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:#2f6b3a;margin-bottom:8px}
 .cardf{height:46px;border:2px solid var(--line);border-radius:8px;background:#fff;padding:0 12px;display:flex;align-items:center;color:#98a2ad;font-size:16px}
@@ -455,6 +478,9 @@ def build():
 <label>Card number</label><div class="cardf" id="card-number"></div>
 <div class="g3"><div><label for="cmo">Exp. month</label><select id="cmo"></select></div><div><label for="cyr">Exp. year</label><select id="cyr"></select></div><div><label>CVV</label><div class="cardf" id="card-cvv"></div></div></div>
 <p class="note" id="paynote"></p></div>
+<div class="agree"><label><input type="checkbox" id="agree1" name="agreed-to-rental-agreement" value="yes"> <span>I've read and agree to the <a href="{L('rental-terms/', d)}" target="_blank" rel="noopener">rental agreement</a>, and I'm the property owner or authorized to act for the owner.</span></label>
+<label><input type="checkbox" id="agree2" name="card-authorization" value="yes"> <span>{E(CARD_AUTH)}</span></label></div>
+<input type="hidden" name="agreement-version" value="{AGR['version']}"><input type="hidden" name="agreed-at" id="f-agreedat"><input type="hidden" name="stax-customer-id" id="f-cust"><input type="hidden" name="stax-payment-method-id" id="f-pm">
 <input type="hidden" name="payment-status" id="f-paystat"><input type="hidden" name="transaction-id" id="f-txn"><input type="hidden" name="order-ref" id="f-ref"></section>
 </form><aside class="ticket" id="ticket" aria-live="polite"></aside></div>
 <script>window.ORDERCFG={ocfg};</script>{'<script src="https://staxjs.staxpayments.com/staxjs-captcha.js"></script>' if pay_on else ''}<script src="{L('assets/pricing.js', d)}"></script><script src="{L('assets/order.js', d)}"></script>'''
@@ -468,7 +494,7 @@ def build():
     write("404.html", page("404.html", f"Page Not Found | {SITE['short']}", "Page not found.", body404(0), 0, noindex=True))
 
     # SEO + NETLIFY FILES ----------------------------------------------
-    paths = ["", "dumpster-sizes-prices/", "order/", "service-areas/"] + [f"service-areas/{z['slug']}/" for z in PRICING["zones"]] + ["faq/", "contact/"]
+    paths = ["", "dumpster-sizes-prices/", "order/", "service-areas/"] + [f"service-areas/{z['slug']}/" for z in PRICING["zones"]] + ["faq/", "rental-terms/", "contact/"]
     (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"  <url><loc>{SITE['domain']}/{p}</loc></url>\n" for p in paths) + "</urlset>\n")
     (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE['domain']}/sitemap.xml\n")
     print("built", MODE, "->", OUT)

@@ -31,6 +31,7 @@ exports.handler = async (event) => {
   if (!area) return reply(400, { error: "We don't deliver to that ZIP code yet." });
   if (!SIZES.includes(size)) return reply(400, { error: "Please pick a dumpster size." });
   if (b.material === HEAVY && size !== 10) return reply(400, { error: "Dirt, concrete and asphalt go in the 10-yard low-boy only." });
+  if (b.agreed !== true || b.card_auth !== true) return reply(400, { error: "Please agree to the rental agreement and authorize the card." });
   if (!/^[\w-]{8,64}$/.test(pm) || !UUID.test(orderId)) return reply(400, { error: "Bad request" });
 
   const total = Number(area[`price_${size}_yard`]);
@@ -48,6 +49,7 @@ exports.handler = async (event) => {
         idempotency_id: orderId,
         meta: {
           reference: orderId.slice(0, 8).toUpperCase(),
+          agreement: `Accepted ${cfg.agreement_version || "2026"} rental agreement and card authorization online at ${String(b.agreed_at || "").slice(0, 30)}`,
           memo: `${size}-yard dumpster, ZIP ${zip} (${area.name})`,
           lineItems: [{ item: `${size} yard dumpster rental`, details: `${area.name}, ZIP ${zip}`, quantity: 1, price: total }],
         },
