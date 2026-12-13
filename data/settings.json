@@ -38,7 +38,8 @@
             "price_40_yard": 799,
             "intro_paragraph_1": "The Valley is home base. From ranch-style remodels in Northridge to garage cleanouts in Van Nuys and hillside projects above Sherman Oaks and Encino, we bring the right size bin and set it where it won't block your day.",
             "intro_paragraph_2": "Most Valley driveways fit our 3, 6 and 10-yard dumpsters with room to spare. Bigger jobs — whole-house cleanouts, roof tear-offs, kitchen demos — usually call for the 25 or 40-yard, which need about three to four car lengths of clear space.",
-            "overweight_price_per_ton": 125
+            "overweight_price_per_ton": 125,
+            "photo": "san-fernando-valley.jpg"
         },
         {
             "name": "Burbank, Glendale & Pasadena",
@@ -51,7 +52,8 @@
             "price_40_yard": 799,
             "intro_paragraph_1": "Older homes, tight driveways and steep streets are part of working in Burbank, Glendale and Pasadena. We'll help you pick a size that fits the space you actually have — not just the biggest bin we can sell you.",
             "intro_paragraph_2": "Remodeling a craftsman, clearing out an estate or wrapping up a production? Tell us about access before delivery — gates, slopes, overhead lines — and our driver will plan the drop around it.",
-            "overweight_price_per_ton": 125
+            "overweight_price_per_ton": 125,
+            "photo": "burbank-glendale-pasadena.jpg"
         },
         {
             "name": "Hollywood & Central LA",
@@ -64,7 +66,8 @@
             "price_40_yard": 849,
             "intro_paragraph_1": "In Hollywood and central LA, space is the challenge. Many jobs here mean a dumpster on the street, so we'll tell you up front whether your block needs a city permit before we schedule delivery.",
             "intro_paragraph_2": "Our compact 3 and 6-yard bins fit where bigger containers won't — ideal for apartment turnovers, small remodels and cleanouts in neighborhoods with narrow driveways.",
-            "overweight_price_per_ton": 125
+            "overweight_price_per_ton": 125,
+            "photo": "hollywood-central-la.jpg"
         },
         {
             "name": "Westside & Santa Monica",
@@ -77,7 +80,8 @@
             "price_40_yard": 925,
             "intro_paragraph_1": "Westside projects tend to be big remodels on small lots. We'll match the container to your space and your schedule, with swap-outs when a long job fills more than one bin.",
             "intro_paragraph_2": "From Santa Monica to Brentwood and the Palisades, call or text and we'll talk through placement, permits and timing before anything shows up at your curb.",
-            "overweight_price_per_ton": 125
+            "overweight_price_per_ton": 125,
+            "photo": "westside-santa-monica.jpg"
         },
         {
             "name": "Santa Clarita Valley",
@@ -90,7 +94,8 @@
             "price_40_yard": 899,
             "intro_paragraph_1": "From new-build neighborhoods in Valencia to ranch properties in Agua Dulce and Acton, Santa Clarita Valley jobs come in every size. We'll help you pick a container that fits the job and the space you have.",
             "intro_paragraph_2": "Call or text before you book and we'll go over access, placement and timing — especially on longer or unpaved driveways.",
-            "overweight_price_per_ton": 125
+            "overweight_price_per_ton": 125,
+            "photo": "santa-clarita-valley.jpg"
         },
         {
             "name": "Antelope Valley",
@@ -103,7 +108,8 @@
             "price_40_yard": 1100,
             "intro_paragraph_1": "We deliver roll-off dumpsters to homes, contractors and businesses across Palmdale and Lancaster, from cleanouts to full remodels and new construction.",
             "intro_paragraph_2": "Tell us about your property when you order and we'll plan the drop so the container sits where it's easy to load and easy to pick up.",
-            "overweight_price_per_ton": 150
+            "overweight_price_per_ton": 150,
+            "photo": "antelope-valley.jpg"
         },
         {
             "name": "Malibu",
@@ -116,7 +122,8 @@
             "price_40_yard": 1100,
             "intro_paragraph_1": "Malibu projects often mean narrow canyon roads, steep driveways and tight spots off PCH. We'll talk through access with you before we send a truck.",
             "intro_paragraph_2": "Call or text with your address and we'll recommend the size that fits both the job and the space.",
-            "overweight_price_per_ton": 125
+            "overweight_price_per_ton": 125,
+            "photo": "malibu.jpg"
         },
         {
             "name": "Beach Cities & South Bay",
@@ -129,7 +136,8 @@
             "price_40_yard": 1100,
             "intro_paragraph_1": "Beach-city lots are small and parking is tight, so placement matters. We'll match the container to your space, whether it's a driveway in Torrance or a walk-street remodel in Manhattan Beach.",
             "intro_paragraph_2": "If it needs to go on the street, we'll let you know whether your city requires a permit before delivery.",
-            "overweight_price_per_ton": 150
+            "overweight_price_per_ton": 150,
+            "photo": "beach-cities-south-bay.jpg"
         },
         {
             "name": "South LA",
@@ -142,7 +150,8 @@
             "price_40_yard": 900,
             "intro_paragraph_1": "From home cleanouts in Leimert Park to remodels in Baldwin Hills, we deliver roll-off dumpsters across South LA and pick them up on schedule.",
             "intro_paragraph_2": "Call or text and we'll help you choose a size that fits your driveway or curb and your project.",
-            "overweight_price_per_ton": 125
+            "overweight_price_per_ton": 125,
+            "photo": "south-la.jpg"
         },
         {
             "name": "East LA & Southeast LA",
@@ -155,7 +164,8 @@
             "price_40_yard": 900,
             "intro_paragraph_1": "We serve homes, contractors and businesses from Boyle Heights and East LA through the southeast cities, from small cleanouts to large job sites.",
             "intro_paragraph_2": "Tell us where it's going and we'll confirm placement and whether a street permit is needed before delivery.",
-            "overweight_price_per_ton": 125
+            "overweight_price_per_ton": 125,
+            "photo": "east-la-southeast-la.jpg"
         },
         {
             "name": "Gateway Cities",
@@ -168,7 +178,8 @@
             "price_40_yard": 1100,
             "intro_paragraph_1": "From Downey and Whittier to Lakewood and Cerritos, we drop off and pick up roll-off dumpsters for cleanouts, remodels and construction across the Gateway Cities.",
             "intro_paragraph_2": "Call or text with your address and we'll recommend the right size for the job and the space.",
-            "overweight_price_per_ton": 150
+            "overweight_price_per_ton": 150,
+            "photo": "area.jpg"
         },
         {
             "name": "Long Beach & Harbor",
@@ -181,7 +192,8 @@
             "price_40_yard": 1100,
             "intro_paragraph_1": "Long Beach and the harbor area mix tight older neighborhoods with big industrial sites. We'll match the container to your space, whether it's a Belmont Shore driveway or a job site in Carson.",
             "intro_paragraph_2": "If it needs to sit on the street, we'll let you know about permits before delivery.",
-            "overweight_price_per_ton": 150
+            "overweight_price_per_ton": 150,
+            "photo": "area.jpg"
         },
         {
             "name": "San Gabriel Valley",
@@ -194,7 +206,8 @@
             "price_40_yard": 900,
             "intro_paragraph_1": "From Alhambra and Monterey Park to Arcadia and Monrovia, we deliver roll-off dumpsters across the San Gabriel Valley for homeowners and contractors.",
             "intro_paragraph_2": "Call or text before you book and we'll go over size, placement and timing.",
-            "overweight_price_per_ton": 125
+            "overweight_price_per_ton": 125,
+            "photo": "san-gabriel-valley.jpg"
         },
         {
             "name": "East San Gabriel Valley & Pomona",
@@ -207,7 +220,8 @@
             "price_40_yard": 1100,
             "intro_paragraph_1": "We cover the east end of the county, from West Covina and Glendora to Pomona, Claremont and Diamond Bar, for cleanouts, remodels and new construction.",
             "intro_paragraph_2": "Tell us about your property when you order and we'll plan the drop so it's easy to load and easy to pick up.",
-            "overweight_price_per_ton": 150
+            "overweight_price_per_ton": 150,
+            "photo": "area.jpg"
         }
     ]
 }
