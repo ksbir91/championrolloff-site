@@ -98,7 +98,7 @@ def schema_business():
     return d
 
 
-AREA_PHOTOS = ["a02", "a06", "a12", "a05", "a01", "a03", "a08", "a10", "a07", "a04", "a09", "a11", "a02", "a06"]
+AREA_PHOTOS = ["area"]
 ZONE_COLORS = ["#ff3048", "#3d8bff", "#ffb020", "#1fd1b5", "#b57bff", "#7bd23f", "#ff6fb5", "#ff8a3d", "#ffe14d", "#4dd7ff", "#c56bff", "#e8ecf2", "#ffa6c9", "#a0e7ff"]
 CITIES = [("Lancaster", 34.698, -118.137), ("Palmdale", 34.579, -118.116), ("Santa Clarita", 34.392, -118.543),
           ("Malibu", 34.036, -118.780), ("Long Beach", 33.770, -118.194), ("Pomona", 34.055, -117.750), ("Torrance", 33.836, -118.341),
@@ -329,7 +329,7 @@ def build():
         body = f'''{crumb([("Service areas", "service-areas/"), (z["name"], "")], d)}
 <section class="hero"><div class="wrap"><div><div class="kicker">Local dumpster rental</div><h1>Dumpster rental in {E(z["name"])}</h1>
 <p class="lead">Roll-off dumpsters from 3 to 40 yards, delivered to {E(z["places"])}.</p>
-<div class="ctas"><a class="btn" href="{L('order/', d)}">Order online</a><a class="btn ghost" href="tel:{SITE['tel']}">Call / Text {SITE['phone']}</a></div>{zipbox(d)}</div><div class="art"><img class="areaphoto" src="{L(f"assets/img/areas/{AREA_PHOTOS[zi % len(AREA_PHOTOS)]}.jpg", d)}" alt="Champion roll-off truck and dumpster on a job in Los Angeles County" width="1000" height="750"></div></div></section>
+<div class="ctas"><a class="btn" href="{L('order/', d)}">Order online</a><a class="btn ghost" href="tel:{SITE['tel']}">Call / Text {SITE['phone']}</a></div>{zipbox(d)}</div><div class="art"><img class="areaphoto" src="{L(f"assets/img/areas/{AREA_PHOTOS[zi % len(AREA_PHOTOS)]}.jpg", d)}" alt="Champion roll-off truck delivering a dumpster outside a brick building in Los Angeles" width="1000" height="750"></div></div></section>
 <section class="band"><div class="wrap grid2" style="align-items:start"><div class="prose"><h2>Your local dumpster company</h2>{"".join(f"<p>{E(p)}</p>" for p in z["intro"])}</div>
 <div class="card"><h3>{E(z["name"])} prices</h3><div class="scroll" style="margin-top:10px"><table><tbody>{"".join(f'<tr><td>{s["y"]} yard</td><td>{E(s["short"])}</td><td class="r"><b>{money(z["p"][i])}</b></td></tr>' for i, s in enumerate(SIZES))}</tbody></table></div>
 <p style="margin-top:12px;font-size:15px;color:var(--mut)">Includes delivery, pickup and {PRICING['incDays']} days. Weight over the limit: {money(z['perTon'])} per ton.</p>{'<p class="sample">Sample prices shown for preview.</p>' if SAMPLE_PRICES else ''}</div></div></section>
