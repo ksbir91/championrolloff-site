@@ -87,7 +87,7 @@ def schema_business():
     return d
 
 
-ZONE_COLORS = ["#ff3048", "#3d8bff", "#ffb020", "#1fd1b5", "#b57bff", "#7bd23f"]
+ZONE_COLORS = ["#ff3048", "#3d8bff", "#ffb020", "#1fd1b5", "#b57bff", "#7bd23f", "#ff6fb5", "#ff8a3d"]
 CITIES = [("Lancaster", 34.698, -118.137), ("Palmdale", 34.579, -118.116), ("Santa Clarita", 34.392, -118.543),
           ("Malibu", 34.036, -118.780), ("Long Beach", 33.770, -118.194), ("Pomona", 34.055, -117.750), ("Torrance", 33.836, -118.341),
           ("Downtown LA", 34.050, -118.250), ("Pasadena", 34.148, -118.144)]
@@ -107,7 +107,7 @@ def service_map(depth):
             zipidx.setdefault(c5, {"z": i}); served.add(c5)
         zinfo.append({"name": z["name"], "color": c, "href": href, "from": money(min(z["p"]))})
         groups.append(f'<a href="{href}" class="zone" data-z="{i}" aria-label="{E(z["name"])}"><g fill="{c}">{paths}</g></a>')
-        legend.append(f'<a class="lg" href="{href}" data-z="{i}"><i style="background:{c};box-shadow:0 0 12px {c}"></i><span><b>{E(z["name"])}</b><small>From {money(min(z["p"]))} · {len(z["zips"])} ZIPs</small></span></a>')
+        legend.append(f'<a class="lg" href="{href}" data-z="{i}"><i style="background:{c};box-shadow:0 0 12px {c}"></i><span><b>{E(z["name"])}</b><small>From {money(min(z["p"]))} · {len(z["zips"])} ZIP{"s" if len(z["zips"])!=1 else ""}</small></span></a>')
     (OUT / "assets/la-zips.json").write_text(json.dumps({c5: d for c5, d in M["zips"].items() if c5 not in served}, separators=(",", ":")))
     data = {"zips": zipidx, "zones": zinfo, "centers": {c5: M["centers"][c5] for c5 in served if c5 in M["centers"]},
             "allUrl": L("assets/la-zips.json", depth), "order": L("order/", depth), "phone": SITE["phone"], "tel": SITE["tel"]}
@@ -299,7 +299,7 @@ def build():
         f"Compare 3, 6, 10, 25 and 40 yard roll-off dumpsters: dimensions, weight limits and prices by area across {SITE['region']}.", body, d, active="dumpster-sizes-prices/"))
 
     # SERVICE AREAS HUB -----------------------------------------------
-    hub = "".join(f'<div class="card"><h3><a href="{L("service-areas/"+z["slug"]+"/", d)}" style="color:inherit">{E(z["name"])}</a></h3><p>{E(z["places"])}.</p><p><b>From {money(min(z["p"]))}</b> · {len(z["zips"])} ZIP codes</p></div>' for z in PRICING["zones"])
+    hub = "".join(f'<div class="card"><h3><a href="{L("service-areas/"+z["slug"]+"/", d)}" style="color:inherit">{E(z["name"])}</a></h3><p>{E(z["places"])}.</p><p><b>From {money(min(z["p"]))}</b> · {len(z["zips"])} ZIP code{"s" if len(z["zips"])!=1 else ""}</p></div>' for z in PRICING["zones"])
     body = f'''<section class="maphero"><div class="wrap">{crumb([("Service areas", "")], d).replace('class="wrap crumb"','class="crumb"')}
 <h1>Where we deliver</h1><p class="lead">Roll-off dumpsters across {SITE['region']}. Enter your ZIP code and we'll show you exactly where you are — and what it costs.</p>
 {service_map(d)}</div></section>

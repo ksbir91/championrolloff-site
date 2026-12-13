@@ -68,6 +68,54 @@
             "price_40_yard": 925,
             "intro_paragraph_1": "Westside projects tend to be big remodels on small lots. We'll match the container to your space and your schedule, with swap-outs when a long job fills more than one bin.",
             "intro_paragraph_2": "From Santa Monica to Brentwood and the Palisades, call or text and we'll talk through placement, permits and timing before anything shows up at your curb."
+        },
+        {
+            "name": "Santa Clarita Valley",
+            "towns": "Santa Clarita, Valencia, Saugus, Newhall, Canyon Country, Stevenson Ranch, Agua Dulce and Acton",
+            "zip_codes": "91321, 91350, 91351, 91354, 91355, 91381, 91387, 91390, 93510",
+            "price_3_yard": 325,
+            "price_6_yard": 499,
+            "price_10_yard": 700,
+            "price_25_yard": 800,
+            "price_40_yard": 900,
+            "intro_paragraph_1": "From new-build neighborhoods in Valencia to ranch properties in Agua Dulce and Acton, Santa Clarita Valley jobs come in every size. We'll help you pick a container that fits the job and the space you have.",
+            "intro_paragraph_2": "Call or text before you book and we'll go over access, placement and timing — especially on longer or unpaved driveways."
+        },
+        {
+            "name": "Antelope Valley",
+            "towns": "Palmdale, Lancaster and Quartz Hill",
+            "zip_codes": "93534, 93535, 93536, 93550, 93551, 93552",
+            "price_3_yard": 325,
+            "price_6_yard": 499,
+            "price_10_yard": 700,
+            "price_25_yard": 800,
+            "price_40_yard": 900,
+            "intro_paragraph_1": "We deliver roll-off dumpsters to homes, contractors and businesses across Palmdale and Lancaster, from cleanouts to full remodels and new construction.",
+            "intro_paragraph_2": "Tell us about your property when you order and we'll plan the drop so the container sits where it's easy to load and easy to pick up."
+        },
+        {
+            "name": "Malibu",
+            "towns": "Malibu, from the Palisades line to the county line along PCH",
+            "zip_codes": "90265",
+            "price_3_yard": 325,
+            "price_6_yard": 499,
+            "price_10_yard": 700,
+            "price_25_yard": 800,
+            "price_40_yard": 900,
+            "intro_paragraph_1": "Malibu projects often mean narrow canyon roads, steep driveways and tight spots off PCH. We'll talk through access with you before we send a truck.",
+            "intro_paragraph_2": "Call or text with your address and we'll recommend the size that fits both the job and the space."
+        },
+        {
+            "name": "Beach Cities & South Bay",
+            "towns": "Venice, Marina del Rey, Playa Vista, Playa del Rey, Westchester, El Segundo, Manhattan Beach, Hermosa Beach, Redondo Beach and Torrance",
+            "zip_codes": "90291, 90292, 90094, 90293, 90045, 90245, 90266, 90254, 90277, 90278, 90501, 90502, 90503, 90504, 90505",
+            "price_3_yard": 325,
+            "price_6_yard": 499,
+            "price_10_yard": 700,
+            "price_25_yard": 800,
+            "price_40_yard": 900,
+            "intro_paragraph_1": "Beach-city lots are small and parking is tight, so placement matters. We'll match the container to your space, whether it's a driveway in Torrance or a walk-street remodel in Manhattan Beach.",
+            "intro_paragraph_2": "If it needs to go on the street, we'll let you know whether your city requires a permit before delivery."
         }
     ]
 }
