@@ -26,11 +26,22 @@ SIZES = [
 ]
 slugify = lambda t: re.sub(r"-+", "-", re.sub(r"[^a-z0-9]+", "-", t.lower().replace("&", " "))).strip("-")
 R = CFG["rental"]
-PRICING = dict(incDays=R["included_days"], extraDay=R["extra_day_price"], perTon=R["overweight_price_per_ton"],
+def tons_text(t):
+    t = float(t)
+    if t < 1: return f"Up to {int(round(t*2000)):,} lbs included"
+    t = int(t) if t == int(t) else t
+    return f"Up to {t} ton{'s' if t != 1 else ''} included"
+for s in SIZES:
+    s["tons"] = float(R["tons_included"][f"{s['y']}_yard"])
+    s["wt"] = tons_text(s["tons"]) + (" (clean inert)" if s["y"] == 10 else "")
+PER_TON = sorted({int(a["overweight_price_per_ton"]) for a in CFG["areas"]})
+def per_ton_text():
+    return f"${PER_TON[0]:,} per ton" if len(PER_TON) == 1 else f"${PER_TON[0]:,}–${PER_TON[-1]:,} per ton, depending on your area"
+PRICING = dict(incDays=R["included_days"], extraDay=R["extra_day_price"],
   outMsg=CFG["out_of_area_message"],
   zones=[dict(slug=slugify(a["name"]), name=a["name"], places=a["towns"],
               zips=re.findall(r"\b\d{5}\b", a["zip_codes"]),
-              p=[int(a["price_%d_yard" % s["y"]]) for s in SIZES],
+              p=[int(a["price_%d_yard" % s["y"]]) for s in SIZES], perTon=int(a["overweight_price_per_ton"]),
               intro=[x for x in (a.get("intro_paragraph_1"), a.get("intro_paragraph_2")) if x])
          for a in CFG["areas"]])
 PRICING.update(phone=SITE["phone"], tel=SITE["tel"], sizes=[dict(y=s["y"], short=s["short"]) for s in SIZES])
@@ -224,7 +235,7 @@ FAQS = [
  ("How much does a dumpster rental cost?", f"Prices depend on the size and where you are in {SITE['region']}. Every price includes delivery, pickup, {PRICING['incDays']} rental days and disposal up to the weight limit. Enter your ZIP on our order page to see your exact price."),
  ("What size dumpster do I need?", "A 3 or 6-yard handles a single room or small garage cleanout. A 25-yard fits most remodels and whole-garage jobs, and a 40-yard is for demolition and major renovations. Dirt, concrete and asphalt go in our 10-yard low-boy. Not sure? Text us a photo and we'll recommend one."),
  ("How long can I keep the dumpster?", f"Standard rentals include {PRICING['incDays']} days. Need longer? Extra days are {money(PRICING['extraDay'])} each — just text us."),
- ("What happens if I go over the weight limit?", f"The 25-yard includes up to 3 tons and the 40-yard up to 4 tons. Every load is weighed at the disposal site, and weight over the limit is billed at {money(PRICING['perTon'])} per ton, based on the scale ticket."),
+ ("What happens if I go over the weight limit?", "Each size includes a set weight: " + "; ".join(f"{s['y']}-yard {tons_text(s['tons']).replace('Up to ', 'up to ').replace(' included', '')}" for s in SIZES) + f". Every load is weighed at the disposal site, and weight over the limit is billed per ton from the scale ticket ({per_ton_text()})."),
  ("Do I need a permit?", "Not if the dumpster sits on your driveway or private property. A dumpster on a public street usually needs a city permit — we'll let you know before delivery."),
  ("Can I put dirt or concrete in any dumpster?", "Heavy materials like dirt, concrete, asphalt and rock go in the 10-yard low-boy only. Its short walls make loading easy, and keeping the load clean keeps your disposal cost down."),
  ("Do you work with contractors, events and film productions?", f"Yes. We schedule drop-offs, swaps and pickups around your job, your call times and your location's rules anywhere in {SITE['region']}."),
@@ -281,19 +292,19 @@ def build():
     # SIZES ------------------------------------------------------------
     d = 1
     rows = "".join(f'<tr><td>{s["y"]} yard</td><td>{E(s["dims"])}</td><td>{E(s["holds"])}</td><td>{E(s["wt"])}</td><td>{E(s["short"])}</td><td class="r">{money(FROM[i])}</td></tr>' for i, s in enumerate(SIZES))
-    zrows = "".join(f'<tr><td><a href="{L("service-areas/"+z["slug"]+"/", d)}">{E(z["name"])}</a></td>' + "".join(f'<td class="r">{money(p)}</td>' for p in z["p"]) + "</tr>" for z in PRICING["zones"])
+    zrows = "".join(f'<tr><td><a href="{L("service-areas/"+z["slug"]+"/", d)}">{E(z["name"])}</a></td>' + "".join(f'<td class="r">{money(p)}</td>' for p in z["p"]) + f'<td class="r">{money(z["perTon"])}</td></tr>' for z in PRICING["zones"])
     body = f'''{crumb([("Sizes & prices", "")], d)}<section class="pagehead"><div class="wrap"><h1>Dumpster sizes &amp; prices</h1>
 <p class="lead">Five roll-off sizes, from a 3-yard for a closet cleanout to a 40-yard for full demolition. Every price includes delivery, pickup, {PRICING['incDays']} rental days and disposal up to the weight limit.</p></div></section>
 <section style="padding-bottom:40px"><div class="wrap">{size_cards(d, link=False, folder="sizes/photo", alt="dumpster delivered by")}</div></section>
 
 <section class="band steel"><div class="wrap"><h2>Price by area</h2><p class="lead">Your price depends on where the dumpster is going. Find your area below, or <a href="{L('order/', d)}">enter your ZIP code</a>.</p>
-<div class="scroll"><table><thead><tr><th>Area</th>{"".join(f'<th class="r">{s["y"]} yd</th>' for s in SIZES)}</tr></thead><tbody>{zrows}</tbody></table></div></div></section>
+<div class="scroll"><table><thead><tr><th>Area</th>{"".join(f'<th class="r">{s["y"]} yd</th>' for s in SIZES)}<th class="r">Overweight<th class="r">Over&nbsp;weight /ton</th>nbsp;/<th class="r">Over&nbsp;weight /ton</th>nbsp;ton</th></tr></thead><tbody>{zrows}</tbody></table></div></div></section>
 <section class="band"><div class="wrap"><h2>Compare sizes</h2><p class="lead">Dimensions are approximate.</p>
 <div class="scroll"><table><thead><tr><th>Size</th><th>Dimensions (L × W × H)</th><th>Holds</th><th>Weight</th><th>Best for</th><th class="r">From</th></tr></thead><tbody>{rows}</tbody></table></div></div></section>
 <section class="band steel"><div class="wrap grid2"><div><h2>Heavy materials? Use the 10-yard low-boy</h2><div class="prose">
 <p>Dirt, concrete, asphalt, rock and brick are too heavy for a standard dumpster. Our 10-yard low-boy has short walls for easy loading and holds up to 10 tons of clean, inert material.</p>
 <p>Mixing trash into a heavy load means it has to be disposed of as mixed debris, which costs more. Keep it clean and we'll keep your price down.</p></div></div>
-<div class="card"><h3>What affects your price</h3><p><b>Size and material.</b> Bigger containers and heavy debris cost more to haul and dispose of.</p><p><b>Weight over the limit.</b> Billed at {money(PRICING['perTon'])} per ton from the scale ticket.</p><p><b>Extra days.</b> {money(PRICING['extraDay'])} per day beyond the first {PRICING['incDays']} — just text us.</p></div></div></section>
+<div class="card"><h3>What affects your price</h3><p><b>Size and material.</b> Bigger containers and heavy debris cost more to haul and dispose of.</p><p><b>Weight over the limit.</b> Billed from the scale ticket at {per_ton_text()}.</p><p><b>Extra days.</b> {money(PRICING['extraDay'])} per day beyond the first {PRICING['incDays']} — just text us.</p></div></div></section>
 {cta(d)}'''
     write("dumpster-sizes-prices/", page("dumpster-sizes-prices/", f"Dumpster Sizes & Prices | 3–40 Yard Roll-Offs | {SITE['short']}",
         f"Compare 3, 6, 10, 25 and 40 yard roll-off dumpsters: dimensions, weight limits and prices by area across {SITE['region']}.", body, d, active="dumpster-sizes-prices/"))
@@ -320,7 +331,7 @@ def build():
 <div class="ctas"><a class="btn" href="{L('order/', d)}">Order online</a><a class="btn ghost" href="tel:{SITE['tel']}">Call / Text {SITE['phone']}</a></div>{zipbox(d)}</div><div class="art">{TRUCK.replace('__LOGOWHITE__', L('assets/img/logo-white.png', d))}</div></div></section>
 <section class="band"><div class="wrap grid2" style="align-items:start"><div class="prose"><h2>Your local dumpster company</h2>{"".join(f"<p>{E(p)}</p>" for p in z["intro"])}</div>
 <div class="card"><h3>{E(z["name"])} prices</h3><div class="scroll" style="margin-top:10px"><table><tbody>{"".join(f'<tr><td>{s["y"]} yard</td><td>{E(s["short"])}</td><td class="r"><b>{money(z["p"][i])}</b></td></tr>' for i, s in enumerate(SIZES))}</tbody></table></div>
-<p style="margin-top:12px;font-size:15px;color:var(--mut)">Includes delivery, pickup and {PRICING['incDays']} days.</p>{'<p class="sample">Sample prices shown for preview.</p>' if SAMPLE_PRICES else ''}</div></div></section>
+<p style="margin-top:12px;font-size:15px;color:var(--mut)">Includes delivery, pickup and {PRICING['incDays']} days. Weight over the limit: {money(z['perTon'])} per ton.</p>{'<p class="sample">Sample prices shown for preview.</p>' if SAMPLE_PRICES else ''}</div></div></section>
 <section class="band steel"><div class="wrap"><h2>ZIP codes we serve in {E(z["name"])}</h2><div class="zips">{"".join(f"<span>{c}</span>" for c in z["zips"])}</div></div></section>
 <section class="band"><div class="wrap"><h2>Dumpster sizes</h2>{size_cards(d, prices=z["p"])}</div></section>
 <section class="band steel"><div class="wrap"><h2>Questions about {E(z["name"])}</h2>{"".join(f"<details><summary>{E(q)}</summary><p>{E(a)}</p></details>" for q, a in faq)}
