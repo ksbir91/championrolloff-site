@@ -71,8 +71,8 @@
         },
         {
             "name": "Santa Clarita Valley",
-            "towns": "Santa Clarita, Valencia, Saugus, Newhall, Canyon Country, Stevenson Ranch, Agua Dulce and Acton",
-            "zip_codes": "91321, 91350, 91351, 91354, 91355, 91381, 91387, 91390, 93510",
+            "towns": "Santa Clarita, Valencia, Saugus, Newhall, Canyon Country, Stevenson Ranch, Castaic, Agua Dulce and Acton",
+            "zip_codes": "91321, 91350, 91351, 91354, 91355, 91381, 91387, 91390, 93510, 91384",
             "price_3_yard": 325,
             "price_6_yard": 499,
             "price_10_yard": 700,
@@ -107,8 +107,8 @@
         },
         {
             "name": "Beach Cities & South Bay",
-            "towns": "Venice, Marina del Rey, Playa Vista, Playa del Rey, Westchester, El Segundo, Manhattan Beach, Hermosa Beach, Redondo Beach and Torrance",
-            "zip_codes": "90291, 90292, 90094, 90293, 90045, 90245, 90266, 90254, 90277, 90278, 90501, 90502, 90503, 90504, 90505",
+            "towns": "Venice, Marina del Rey, Playa Vista, Playa del Rey, Westchester, El Segundo, Manhattan Beach, Hermosa Beach, Redondo Beach, Torrance, Inglewood, Hawthorne, Lawndale and Gardena",
+            "zip_codes": "90291, 90292, 90094, 90293, 90045, 90245, 90266, 90254, 90277, 90278, 90501, 90502, 90503, 90504, 90505, 90301, 90302, 90303, 90304, 90305, 90250, 90260, 90247, 90248, 90249",
             "price_3_yard": 325,
             "price_6_yard": 499,
             "price_10_yard": 700,
