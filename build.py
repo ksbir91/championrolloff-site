@@ -87,7 +87,7 @@ def schema_business():
     return d
 
 
-ZONE_COLORS = ["#ff3048", "#3d8bff", "#ffb020", "#1fd1b5", "#b57bff", "#7bd23f", "#ff6fb5", "#ff8a3d"]
+ZONE_COLORS = ["#ff3048", "#3d8bff", "#ffb020", "#1fd1b5", "#b57bff", "#7bd23f", "#ff6fb5", "#ff8a3d", "#ffe14d", "#4dd7ff", "#c56bff", "#e8ecf2", "#ffa6c9", "#a0e7ff"]
 CITIES = [("Lancaster", 34.698, -118.137), ("Palmdale", 34.579, -118.116), ("Santa Clarita", 34.392, -118.543),
           ("Malibu", 34.036, -118.780), ("Long Beach", 33.770, -118.194), ("Pomona", 34.055, -117.750), ("Torrance", 33.836, -118.341),
           ("Downtown LA", 34.050, -118.250), ("Pasadena", 34.148, -118.144)]
