@@ -231,18 +231,38 @@ def write(path, content):
     f = OUT / (path + "index.html" if path.endswith("/") or path == "" else path)
     f.parent.mkdir(parents=True, exist_ok=True); f.write_text(content)
 
-FAQS = [
- ("How much does a dumpster rental cost?", f"Prices depend on the size and where you are in {SITE['region']}. Every price includes delivery, pickup, {PRICING['incDays']} rental days and disposal up to the weight limit. Enter your ZIP on our order page to see your exact price."),
- ("What size dumpster do I need?", "A 3 or 6-yard handles a single room or small garage cleanout. A 25-yard fits most remodels and whole-garage jobs, and a 40-yard is for demolition and major renovations. Dirt, concrete and asphalt go in our 10-yard low-boy. Not sure? Text us a photo and we'll recommend one."),
- ("How long can I keep the dumpster?", f"Standard rentals include {PRICING['incDays']} days. Need longer? Each extra week is {money(PRICING['extraWeek'])} — just text us."),
- ("What happens if I go over the weight limit?", "Each size includes a set weight: " + "; ".join(f"{s['y']}-yard {tons_text(s['tons']).replace('Up to ', 'up to ').replace(' included', '')}" for s in SIZES) + f". Every load is weighed at the disposal site, and weight over the limit is billed per ton from the scale ticket ({per_ton_text()})."),
- ("Do I need a permit?", "Not if the dumpster sits on your driveway or private property. A dumpster on a public street usually needs a city permit — we'll let you know before delivery."),
- ("Can I put dirt or concrete in any dumpster?", "Heavy materials like dirt, concrete, asphalt and rock go in the 10-yard low-boy only. Its short walls make loading easy, and keeping the load clean keeps your disposal cost down."),
- ("Do you work with contractors, events and film productions?", f"Yes. We schedule drop-offs, swaps and pickups around your job, your call times and your location's rules anywhere in {SITE['region']}."),
- ("How do I order?", f"Order online in about a minute, or call or text {SITE['phone']}. Either way, a real person confirms your order before delivery — no payment is taken online."),
+POL = CFG["policies"]
+FAQ_GROUPS = [
+ ("Pricing & ordering", [
+  ("How much does a dumpster rental cost?", f"Prices depend on the size and where you are in {SITE['region']}. Every price includes delivery, pickup, {PRICING['incDays']} rental days and disposal up to the weight limit. Enter your ZIP on our order page to see your exact price."),
+  ("What size dumpster do I need?", "A 3 or 6-yard handles a single room or small garage cleanout. A 25-yard fits most remodels and whole-garage jobs, and a 40-yard is for demolition and major renovations. Dirt, concrete and asphalt go in our 10-yard low-boy — never in a 3 or 6-yard. Not sure? Text us a photo and we'll recommend one."),
+  ("How do I order?", f"Order online in about a minute, or call or text {SITE['phone']}. Either way, a real person confirms your delivery before we head out."),
+  ("Do I sign a rental agreement?", "Yes. Every rental is covered by our dumpster rental agreement, which includes a credit card authorization for the rental and any extra charges. The answers on this page summarize it in plain English; the signed agreement is what applies."),
+  ("Do you work with contractors, events and film productions?", f"Yes. We schedule drop-offs, swaps and pickups around your job, your call times and your location's rules anywhere in {SITE['region']}."),
+ ]),
+ ("Your rental", [
+  ("How long can I keep the dumpster?", f"A standard rental is {PRICING['incDays']} consecutive days (one week), unless we agree otherwise in writing. Need longer? Each extra week is {money(PRICING['extraWeek'])} — just text us."),
+  ("Can you pick it up early?", "Yes. If you know you'll finish early, give us a pickup date when you order. If you ask for an early pickup after delivery, we'll schedule it for our next available pickup date. Same-day pickups and specific pickup times aren't guaranteed."),
+  ("Do I need a permit?", "Not if the dumpster sits on your driveway or private property. A dumpster on a public street usually needs a city permit. Getting any permit is the customer's responsibility, but we're happy to tell you whether your spot is likely to need one."),
+  ("What do I need to have ready for delivery?", f"Clear access and enough room for our truck and the dumpster — the 25 and 40-yard need about 3–4 car lengths. If we can't deliver because there isn't enough space, the delivery is refused or cancelled on site, or no one can accept it when we arrive, a fee of {POL['failed_delivery_fee_percent']}% of the rental cost applies."),
+  ("Who is responsible for the dumpster while it's at my place?", "You are, from the moment it's delivered until we pick it up — including everything inside it. That covers loss, theft, fire, vandalism and misuse (normal wear and tear excepted). Please keep it secured so others can't use it, and don't move it without our OK."),
+  ("Will the dumpster damage my driveway?", "We place every dumpster carefully, but we aren't responsible for damage to driveways or other surfaces unless it's caused by our gross negligence. Let us know about anything delicate when you order and we'll talk through placement."),
+ ]),
+ ("Loading the dumpster", [
+  ("What can't go in the dumpster?", "Hazardous waste, liquids, paint, oil, solvents, asbestos, batteries, tires, appliances, mattresses, electronics (e-waste), medical waste, radioactive materials, and anything else banned by California law, CalRecycle rules or the landfill. If prohibited items end up in the dumpster, the customer pays any resulting fines and disposal costs."),
+  ("Can I put dirt or concrete in any dumpster?", "Heavy materials like dirt, concrete, asphalt and rock go in the 10-yard low-boy — never in a 3 or 6-yard. The low-boy's short walls make loading easy, and keeping the load clean keeps your disposal cost down."),
+  ("How full can I fill it?", "Nothing can stick up above the top rim, and the lids on the 3 and 6-yard dumpsters must close all the way. Load evenly and safely. If a dumpster is overloaded, our driver may unload the extra material so it can be hauled safely."),
+  ("What happens if I go over the weight limit?", "Each size includes a set weight: " + "; ".join(f"{s['y']}-yard {tons_text(s['tons']).replace('Up to ', 'up to ').replace(' included', '')}" for s in SIZES) + f". Every load is weighed at the landfill or transfer station, and weight over the limit is billed per ton ({per_ton_text()}). The scale ticket is final, and extra weight from rain, mud or moisture — or from things other people put in the dumpster — counts too. No adjustments or credits are given once you're invoiced."),
+ ]),
+ ("Cancellations & extra fees", [
+  ("What's your cancellation policy?", f"Cancel at least {POL['cancel_notice_hours']} hours before your scheduled delivery. A delivery that fails or is refused — for example, not enough space for the truck or dumpster, a cancellation on site, or no one able to accept it when we arrive — is charged {POL['failed_delivery_fee_percent']}% of the rental cost."),
+  ("What's a dry run fee?", f"If we come for pickup and can't take the dumpster — because access is blocked, it's overfilled, conditions are unsafe, or we're held up on the customer's side — a dry run fee applies: ${POL['dry_run_fee_minimum']} or {POL['dry_run_fee_percent']}% of the rental cost, whichever is greater."),
+  ("What if extra charges aren't paid?", "We won't pick up or dispose of a dumpster until everything is paid in full — the rental, disposal, overweight, trip charges and any other fees. If overages or prohibited-item fees go unpaid, the dumpster and its contents may be returned to your location. You stay responsible for the dumpster and everything in it during any delay."),
+ ]),
 ]
+FAQS = [qa for _, g in FAQ_GROUPS for qa in g]
 YES = ["Furniture and household junk", "Drywall, wood, cabinets and flooring", "Roofing shingles", "Yard waste, branches and brush", "Construction and demolition debris", "Dirt, concrete and asphalt (10-yard low-boy only)"]
-NO = ["Paint, solvents, oil and chemicals", "Batteries and electronics (e-waste)", "Tires", "Fridges, A/C units or anything with refrigerant", "Asbestos or other hazardous materials", "Medical waste"]
+NO = ["Paint, solvents, oil, liquids and chemicals", "Batteries and electronics (e-waste)", "Tires and mattresses", "Appliances (fridges, washers, A/C units)", "Asbestos and other hazardous waste", "Medical or radioactive waste"]
 
 # ---------------------------------------------------------------- build
 def build():
@@ -323,7 +343,7 @@ def build():
     d = 2
     for zi, z in enumerate(PRICING["zones"]):
         others = "".join(f'<a class="area" href="{L("service-areas/"+o["slug"]+"/", d)}"><h3>{E(o["name"])}</h3></a>' for o in PRICING["zones"] if o is not z)
-        faq = [(f"Do I need a permit for a dumpster in {z['name']}?", "Not if it sits on your driveway or private property. A dumpster on a public street usually needs a city permit — we'll tell you before delivery."),
+        faq = [(f"Do I need a permit for a dumpster in {z['name']}?", "Not if it sits on your driveway or private property. A dumpster on a public street usually needs a city permit. Getting it is the customer's responsibility, but we're happy to tell you whether your spot is likely to need one."),
                (f"How much is a dumpster in {z['name']}?", f"Prices in {z['name']} start at {money(min(z['p']))} for a 3-yard and include delivery, pickup and {PRICING['incDays']} days. See every size in the table above.")]
         body = f'''{crumb([("Service areas", "service-areas/"), (z["name"], "")], d)}
 <section class="hero"><div class="wrap"><div><div class="kicker">Local dumpster rental</div><h1>Dumpster rental in {E(z["name"])}</h1>
@@ -346,7 +366,7 @@ def build():
     fs = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in FAQS]}
     body = f'''{crumb([("FAQ", "")], d)}<section class="pagehead"><div class="wrap"><h1>Dumpster rental questions, answered</h1><p class="lead">The questions we hear most. Don't see yours? Call or text <a href="tel:{SITE['tel']}">{SITE['phone']}</a>.</p></div></section>
 <section style="padding-bottom:50px"><div class="wrap"><div class="yesno"><div class="yes"><h3>Yes — this can go in</h3><ul>{"".join(f"<li>{E(x)}</li>" for x in YES)}</ul></div><div class="no"><h3>No — keep these out</h3><ul>{"".join(f"<li>{E(x)}</li>" for x in NO)}</ul></div></div></div></section>
-<section class="band steel"><div class="wrap">{"".join(f"<details><summary>{E(q)}</summary><p>{E(a)}</p></details>" for q, a in FAQS)}</div></section>{cta(d)}'''
+<section class="band steel"><div class="wrap">{"".join(f'<h2 class="faqh">{E(t)}</h2>' + "".join(f"<details><summary>{E(q)}</summary><p>{E(a)}</p></details>" for q, a in g) for t, g in FAQ_GROUPS)}</div></section>{cta(d)}'''
     write("faq/", page("faq/", f"Dumpster Rental FAQ & What Can Go in a Dumpster | {SITE['short']}",
         f"What can and can't go in a roll-off dumpster, rental length, weight limits, permits and pricing — answered by {SITE['name']}.", body, d, schema=[fs], active="faq/"))
 

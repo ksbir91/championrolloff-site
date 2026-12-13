@@ -223,5 +223,11 @@
             "overweight_price_per_ton": 150,
             "photo": "area.jpg"
         }
-    ]
+    ],
+    "policies": {
+        "failed_delivery_fee_percent": 50,
+        "dry_run_fee_minimum": 150,
+        "dry_run_fee_percent": 25,
+        "cancel_notice_hours": 24
+    }
 }
