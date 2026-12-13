@@ -44,7 +44,7 @@ function ticket(){
   const rows=[["Area",z?z.name+" · "+O.zip:"—"],["Size",s!==null?SIZES[s].y+" yard":"—"],["Material",O.mat!==null?MATS[O.mat]:"—"],["Delivery",$("d1").value||"—"],["Placement",PLACES[O.place].split(" (")[0]]];
   t.innerHTML=`${s!==null?`<div class="tpic" style="background-image:url('${esc(C.img[SIZES[s].y]||"")}')"></div>`:""}<h3>Your order</h3>${rows.map(x=>`<div class="row"><span>${x[0]}</span><span>${esc(x[1])}</span></div>`).join("")}
   <div class="total"><span>Total</span><b>${pr}</b></div>
-  <p class="fine">Includes delivery, pickup and ${esc(S.incDays)} days. Extra days ${money(S.extraDay)} each; ${z?"weight over the limit "+money(z.perTon)+"/ton":"weight over the limit is billed per ton"}.</p>
+  <p class="fine">Includes delivery, pickup and ${esc(S.incDays)} days. Extra weeks ${money(S.extraWeek)} each; ${z?"weight over the limit "+money(z.perTon)+"/ton":"weight over the limit is billed per ton"}.</p>
   ${O.err?`<div class="msg bad" style="margin-top:12px">${esc(O.err)}</div>`:""}
   <button type="submit" form="orderform" class="btn" id="send" ${r?"":"disabled"}>${O.busy?"Processing…":z&&s!==null?"Pay "+pr+" &amp; book":"Pay &amp; book"}</button>
   <p class="fine">${m?esc(m)+" to continue.":O.demo?"Preview mode — the card form goes live once Stax is connected.":"Your card is charged when you book."}</p>`;

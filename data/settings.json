@@ -11,7 +11,7 @@
     "show_sample_price_notice": false,
     "rental": {
         "included_days": 7,
-        "extra_day_price": 125,
+        "extra_week_price": 250,
         "tons_included": {
             "3_yard": 0.5,
             "6_yard": 1,
@@ -103,7 +103,7 @@
             "price_40_yard": 1100,
             "intro_paragraph_1": "We deliver roll-off dumpsters to homes, contractors and businesses across Palmdale and Lancaster, from cleanouts to full remodels and new construction.",
             "intro_paragraph_2": "Tell us about your property when you order and we'll plan the drop so the container sits where it's easy to load and easy to pick up.",
-            "overweight_price_per_ton": 125
+            "overweight_price_per_ton": 150
         },
         {
             "name": "Malibu",
@@ -129,7 +129,7 @@
             "price_40_yard": 1100,
             "intro_paragraph_1": "Beach-city lots are small and parking is tight, so placement matters. We'll match the container to your space, whether it's a driveway in Torrance or a walk-street remodel in Manhattan Beach.",
             "intro_paragraph_2": "If it needs to go on the street, we'll let you know whether your city requires a permit before delivery.",
-            "overweight_price_per_ton": 125
+            "overweight_price_per_ton": 150
         },
         {
             "name": "South LA",
@@ -168,7 +168,7 @@
             "price_40_yard": 1100,
             "intro_paragraph_1": "From Downey and Whittier to Lakewood and Cerritos, we drop off and pick up roll-off dumpsters for cleanouts, remodels and construction across the Gateway Cities.",
             "intro_paragraph_2": "Call or text with your address and we'll recommend the right size for the job and the space.",
-            "overweight_price_per_ton": 125
+            "overweight_price_per_ton": 150
         },
         {
             "name": "Long Beach & Harbor",
@@ -181,7 +181,7 @@
             "price_40_yard": 1100,
             "intro_paragraph_1": "Long Beach and the harbor area mix tight older neighborhoods with big industrial sites. We'll match the container to your space, whether it's a Belmont Shore driveway or a job site in Carson.",
             "intro_paragraph_2": "If it needs to sit on the street, we'll let you know about permits before delivery.",
-            "overweight_price_per_ton": 125
+            "overweight_price_per_ton": 150
         },
         {
             "name": "San Gabriel Valley",
@@ -207,7 +207,7 @@
             "price_40_yard": 1100,
             "intro_paragraph_1": "We cover the east end of the county, from West Covina and Glendora to Pomona, Claremont and Diamond Bar, for cleanouts, remodels and new construction.",
             "intro_paragraph_2": "Tell us about your property when you order and we'll plan the drop so it's easy to load and easy to pick up.",
-            "overweight_price_per_ton": 125
+            "overweight_price_per_ton": 150
         }
     ]
 }

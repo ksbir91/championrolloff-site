@@ -37,7 +37,7 @@ for s in SIZES:
 PER_TON = sorted({int(a["overweight_price_per_ton"]) for a in CFG["areas"]})
 def per_ton_text():
     return f"${PER_TON[0]:,} per ton" if len(PER_TON) == 1 else f"${PER_TON[0]:,}–${PER_TON[-1]:,} per ton, depending on your area"
-PRICING = dict(incDays=R["included_days"], extraDay=R["extra_day_price"],
+PRICING = dict(incDays=R["included_days"], extraWeek=R["extra_week_price"],
   outMsg=CFG["out_of_area_message"],
   zones=[dict(slug=slugify(a["name"]), name=a["name"], places=a["towns"],
               zips=re.findall(r"\b\d{5}\b", a["zip_codes"]),
@@ -234,7 +234,7 @@ def write(path, content):
 FAQS = [
  ("How much does a dumpster rental cost?", f"Prices depend on the size and where you are in {SITE['region']}. Every price includes delivery, pickup, {PRICING['incDays']} rental days and disposal up to the weight limit. Enter your ZIP on our order page to see your exact price."),
  ("What size dumpster do I need?", "A 3 or 6-yard handles a single room or small garage cleanout. A 25-yard fits most remodels and whole-garage jobs, and a 40-yard is for demolition and major renovations. Dirt, concrete and asphalt go in our 10-yard low-boy. Not sure? Text us a photo and we'll recommend one."),
- ("How long can I keep the dumpster?", f"Standard rentals include {PRICING['incDays']} days. Need longer? Extra days are {money(PRICING['extraDay'])} each — just text us."),
+ ("How long can I keep the dumpster?", f"Standard rentals include {PRICING['incDays']} days. Need longer? Each extra week is {money(PRICING['extraWeek'])} — just text us."),
  ("What happens if I go over the weight limit?", "Each size includes a set weight: " + "; ".join(f"{s['y']}-yard {tons_text(s['tons']).replace('Up to ', 'up to ').replace(' included', '')}" for s in SIZES) + f". Every load is weighed at the disposal site, and weight over the limit is billed per ton from the scale ticket ({per_ton_text()})."),
  ("Do I need a permit?", "Not if the dumpster sits on your driveway or private property. A dumpster on a public street usually needs a city permit — we'll let you know before delivery."),
  ("Can I put dirt or concrete in any dumpster?", "Heavy materials like dirt, concrete, asphalt and rock go in the 10-yard low-boy only. Its short walls make loading easy, and keeping the load clean keeps your disposal cost down."),
@@ -304,7 +304,7 @@ def build():
 <section class="band steel"><div class="wrap grid2"><div><h2>Heavy materials? Use the 10-yard low-boy</h2><div class="prose">
 <p>Dirt, concrete, asphalt, rock and brick are too heavy for a standard dumpster. Our 10-yard low-boy has short walls for easy loading and holds up to 10 tons of clean, inert material.</p>
 <p>Mixing trash into a heavy load means it has to be disposed of as mixed debris, which costs more. Keep it clean and we'll keep your price down.</p></div></div>
-<div class="card"><h3>What affects your price</h3><p><b>Size and material.</b> Bigger containers and heavy debris cost more to haul and dispose of.</p><p><b>Weight over the limit.</b> Billed from the scale ticket at {per_ton_text()}.</p><p><b>Extra days.</b> {money(PRICING['extraDay'])} per day beyond the first {PRICING['incDays']} — just text us.</p></div></div></section>
+<div class="card"><h3>What affects your price</h3><p><b>Size and material.</b> Bigger containers and heavy debris cost more to haul and dispose of.</p><p><b>Weight over the limit.</b> Billed from the scale ticket at {per_ton_text()}.</p><p><b>Extra time.</b> {money(PRICING['extraWeek'])} for each extra week beyond the first {PRICING['incDays']} days — just text us.</p></div></div></section>
 {cta(d)}'''
     write("dumpster-sizes-prices/", page("dumpster-sizes-prices/", f"Dumpster Sizes & Prices | 3–40 Yard Roll-Offs | {SITE['short']}",
         f"Compare 3, 6, 10, 25 and 40 yard roll-off dumpsters: dimensions, weight limits and prices by area across {SITE['region']}.", body, d, active="dumpster-sizes-prices/"))
