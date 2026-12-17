@@ -320,7 +320,7 @@ def build():
 <section style="padding-bottom:40px"><div class="wrap">{size_cards(d, link=False, folder="sizes/photo", alt="dumpster delivered by")}</div></section>
 
 <section class="band steel"><div class="wrap"><h2>Price by area</h2><p class="lead">Your price depends on where the dumpster is going. Find your area below, or <a href="{L('order/', d)}">enter your ZIP code</a>.</p>
-<div class="scroll"><table><thead><tr><th>Area</th>{"".join(f'<th class="r">{s["y"]} yd</th>' for s in SIZES)}<th class="r">Overweight<th class="r">Over&nbsp;weight /ton</th>nbsp;/<th class="r">Over&nbsp;weight /ton</th>nbsp;ton</th></tr></thead><tbody>{zrows}</tbody></table></div></div></section>
+<div class="scroll"><table><thead><tr><th>Area</th>{"".join(f'<th class="r">{s["y"]} yd</th>' for s in SIZES)}<th class="r">Overweight /ton</th></tr></thead><tbody>{zrows}</tbody></table></div></div></section>
 <section class="band"><div class="wrap"><h2>Compare sizes</h2><p class="lead">Dimensions are approximate.</p>
 <div class="scroll"><table><thead><tr><th>Size</th><th>Dimensions (L × W × H)</th><th>Holds</th><th>Weight</th><th>Best for</th><th class="r">From</th></tr></thead><tbody>{rows}</tbody></table></div></div></section>
 <section class="band steel"><div class="wrap grid2"><div><h2>Heavy materials? Use the 10-yard low-boy</h2><div class="prose">
