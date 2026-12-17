@@ -271,3 +271,25 @@ input:focus,select:focus,textarea:focus{border-color:var(--ink);outline:none}
 .ls-dot{width:12px!important;min-width:12px!important;height:12px!important;padding:0;border-radius:50%!important;border:2px solid var(--navy)!important}
 .ls-dot[aria-current=true]{background:var(--navy)!important}
 @media(max-width:600px){.ls-notetxt{font-size:24px}.ls-rimtxt{font-size:20px}.ls-cap{font-size:16px}}
+/* ---- 3D load guide ---- */
+.ls3d{position:relative;height:clamp(340px,52vw,560px);overflow:hidden;background:linear-gradient(180deg,#cfe3f6 0%,#e9f1f8 55%,#dfe4e8 100%);touch-action:pan-y}
+.ls3d canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;opacity:0;transition:opacity .5s}
+.ls3d canvas:active{cursor:grabbing}
+.ls3d.shown canvas{opacity:1}
+.ls3d-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(.9)}
+.ls3d.shown .ls3d-poster{display:none}
+.ls3d-load{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:rgba(7,32,72,.85);color:#fff;font:700 14px Barlow,sans-serif;padding:6px 14px;border-radius:999px;display:none}
+.ls3d.loading:not(.shown) .ls3d-load{display:block}
+.ls3d.nogl .ls3d-load{display:none}
+.ls3d-hint{position:absolute;right:12px;bottom:12px;background:rgba(7,32,72,.78);color:#fff;font:700 13px Barlow,sans-serif;padding:5px 12px;border-radius:999px;pointer-events:none;transition:opacity .4s;display:none}
+.ls3d.shown .ls3d-hint{display:block}.ls3d-hint.gone{opacity:0}
+.ls3d-labels{position:absolute;inset:0;pointer-events:none}
+.ls3d-note{position:absolute;left:0;top:0;max-width:min(86%,330px);background:#1f7a3a;color:#fff;font:700 15px/1.25 Barlow,sans-serif;padding:6px 12px;border-radius:9px;text-align:center;box-shadow:0 3px 10px rgba(0,0,0,.28);transition:opacity .35s;will-change:transform}
+.ls3d-note.bad{background:#b3261e}
+.ls-view{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:10px 12px;background:#f3f6fa;border-top:1px solid var(--line)}
+.ls-view button{border:2px solid var(--navy);background:#fff;color:var(--navy);font:700 14px Barlow,sans-serif;border-radius:999px;padding:6px 14px;cursor:pointer}
+.ls-view button[aria-pressed=true]{background:var(--navy);color:#fff}
+.ls-wt{margin:0;padding:0 18px 4px;font-size:14px;color:#55616c;min-height:0}
+.ls-stage{padding:0}
+@media(max-width:600px){.ls3d-note{font-size:14px}.ls3d{height:clamp(340px,96vw,440px)}}
+.ls3d-note.fixed{left:50%;top:12px;transform:translateX(-50%)}
