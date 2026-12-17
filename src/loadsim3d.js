@@ -453,32 +453,6 @@ function boot() {
     return m;
   }
 
-  // ---------------------------------------------------------------- backgrounds: Champion's own photos of real Los Angeles job locations
-  // bx/by = the spot in the photo where the dumpster stands; k = photo width relative to the stage; mx = where the model sits across the stage
-  const bgEl = root.querySelector(".ls3d-bg");
-  const SCENES = {
-    alley: { bx: 0.6, by: 0.87, k: 1.15, mx: 0.5 },
-    jobsite: { bx: 0.4, by: 0.9, k: 1.15, mx: 0.5 },
-    street: { bx: 0.745, by: 0.845, k: 1.5, mx: 0.62, z: 1.15, az: [-0.8, 0.85] },  // the model hides the dumpster in the photo, so keep it broadside
-  };
-  const SCENE_FOR = { 3: "alley", 6: "alley", 10: "jobsite", 25: "street", 40: "jobsite" };
-  let sceneCur = null; const origin = new THREE.Vector3();
-  function setScene(size) {
-    const name = SCENE_FOR[size]; if (sceneCur && sceneCur.name === name) return;
-    sceneCur = { name, ...SCENES[name], ar: 4 / 3 };
-    bgEl.onload = () => { sceneCur.ar = bgEl.naturalWidth / bgEl.naturalHeight; kick(); };
-    bgEl.src = new URL("./img/scenes/" + name + ".jpg", import.meta.url).href;
-  }
-  function limitAz() { if (sceneCur && sceneCur.az) goal.az = clamp(goal.az, sceneCur.az[0], sceneCur.az[1]); else if (Math.abs(goal.az) > 50) goal.az = view.az = goal.az % (Math.PI * 2); }
-  function placeBg() {
-    if (!sceneCur) return;
-    const W = stage.clientWidth, H = stage.clientHeight, v = origin.set(0, 0, 0).project(camera);
-    const sx = (v.x * 0.5 + 0.5) * W, sy = (-v.y * 0.5 + 0.5) * H;
-    const iw = Math.max(sceneCur.k * W, H * sceneCur.ar * 1.08), ih = iw / sceneCur.ar;
-    const left = clamp(sx - sceneCur.bx * iw, W - iw, 0), top = clamp(sy - sceneCur.by * ih, H - ih, 0);
-    bgEl.style.width = iw + "px"; bgEl.style.transform = `translate(${left.toFixed(1)}px,${top.toFixed(1)}px)`;
-  }
-
   // ---------------------------------------------------------------- state
   const state = { size: 25, mode: "right", step: -1, playing: false, timer: 0 };
   const cache = {};   // size -> {bin, cargo:{right,wrong}, plan}
@@ -507,17 +481,17 @@ function boot() {
   }
 
   // ---------------------------------------------------------------- camera
-  const view = { az: 0.5, el: 0.24, dist: 40, tx: 0, ty: 2, tz: 0 };
+  const view = { az: 0.5, el: 0.52, dist: 40, tx: 0, ty: 2, tz: 0 };
   const goal = { ...view };
-  const PRESET = { three: [0.5, 0.24, 1], side: [0.04, 0.1, 1.1], top: [0.42, 0.55, 1.05] };
+  const PRESET = { three: [0.52, 0.5, 1], side: [0.04, 0.16, 1.15], top: [0.3, 1.17, 1.05] };
   let presetMul = 1;
   function fit() {
     if (!cur) return;
     const { sp } = cur, w = stage.clientWidth || 800, h = stage.clientHeight || 500, asp = w / h;
-    camera.aspect = asp; camera.filmOffset = sceneCur ? -(sceneCur.mx - 0.5) * camera.getFilmWidth() * 2 * Math.tan((camera.fov * Math.PI) / 360) * asp : 0; camera.updateProjectionMatrix();
+    camera.aspect = asp; camera.updateProjectionMatrix();
     const r = 0.5 * Math.hypot(sp.L, sp.W, sp.H * 2.0) + (sp.kind === "fl" ? 2.8 : 2.0);
     const vf = (camera.fov * Math.PI) / 180, hf = 2 * Math.atan(Math.tan(vf / 2) * asp);
-    goal.dist = (r / Math.sin(Math.min(vf, hf) / 2)) * 0.55 * presetMul * (state.mode === "wrong" ? 1.18 : 1) * ((sceneCur && sceneCur.z) || 1);
+    goal.dist = (r / Math.sin(Math.min(vf, hf) / 2)) * 0.55 * presetMul * (state.mode === "wrong" ? 1.18 : 1);
     goal.ty = sp.H * 0.55 + 0.4; goal.tx = 0; goal.tz = 0;
   }
   function setPreset(k) { const p = PRESET[k]; goal.az = p[0]; goal.el = p[1]; presetMul = p[2]; fit(); root.querySelectorAll(".ls-view [data-view]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.view === k))); kick(); }
@@ -579,7 +553,6 @@ function boot() {
   function showSize(c) {
     Object.values(cache).forEach((x) => (x.bin.visible = x === c));
     cur = c; fit(); Object.assign(view, { dist: goal.dist, ty: goal.ty }); // snap framing
-    setScene(state.size); limitAz(); fit();
     document.dispatchEvent(new Event("ls3d-size"));
   }
 
@@ -670,10 +643,10 @@ function boot() {
   let drag = null;
   canvas.style.touchAction = "pan-y";
   canvas.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, y: e.clientY, touch: e.pointerType === "touch" }; canvas.setPointerCapture(e.pointerId); if (hint) hint.classList.add("gone"); });
-  canvas.addEventListener("pointermove", (e) => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; goal.az -= dx * 0.008; limitAz(); if (!drag.touch) goal.el = clamp(goal.el + dy * 0.006, 0.03, 0.75); view.az = goal.az; view.el = goal.el; kick(); });
+  canvas.addEventListener("pointermove", (e) => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; goal.az -= dx * 0.008; if (!drag.touch) goal.el = clamp(goal.el + dy * 0.006, 0.08, 1.45); view.az = goal.az; view.el = goal.el; kick(); });
   const endDrag = () => { drag = null; };
   canvas.addEventListener("pointerup", endDrag); canvas.addEventListener("pointercancel", endDrag);
-  canvas.addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") goal.az += 0.15; else if (e.key === "ArrowRight") goal.az -= 0.15; else return; limitAz(); kick(); });
+  canvas.addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") goal.az += 0.15; else if (e.key === "ArrowRight") goal.az -= 0.15; else return; kick(); });
   canvas.tabIndex = 0;
 
   // ---------------------------------------------------------------- render loop
@@ -723,7 +696,6 @@ function boot() {
     camera.lookAt(view.tx, view.ty, view.tz);
     if (updateWalls(dt)) busy = true;
     renderer.render(scene, camera);
-    placeBg();
     placeLabels();
     if (!stage.classList.contains("shown")) stage.classList.add("shown");
     if ((busy || drag || labels.some((l) => l.el.style.opacity === "0")) && visible) raf = requestAnimationFrame(frame);
@@ -738,7 +710,7 @@ function boot() {
     if (started) return; started = true;
     stage.classList.add("loading");
     try { await loadAssets(); } catch (e) { stage.classList.add("nogl"); return; }
-    const catcher = new THREE.Mesh(new THREE.CircleGeometry(90, 48), new THREE.ShadowMaterial({ opacity: 0.42 })); catcher.rotation.x = -Math.PI / 2; catcher.receiveShadow = true; scene.add(catcher);
+    const catcher = new THREE.Mesh(new THREE.CircleGeometry(90, 48), new THREE.ShadowMaterial({ opacity: 0.3 })); catcher.rotation.x = -Math.PI / 2; catcher.receiveShadow = true; scene.add(catcher);
     resize();
     await setSize(25, false);
     const io = new IntersectionObserver((es) => { if (es[0].isIntersecting && state.step < 0 && state.mode === "right" && !state.playing) { play(); io.disconnect(); } }, { threshold: 0.6 });
