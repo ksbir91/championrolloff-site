@@ -438,6 +438,7 @@ function boot() {
     const p = geo.attributes.position, base = new Float32Array(p.count), ph = rg() * 9;
     for (let i = 0; i < p.count; i++) base[i] = Math.sin(p.getX(i) * 0.9 + ph) * Math.cos(p.getZ(i) * 1.3) * 0.5 + (rg() - 0.5) * 0.5;
     const m = sh(new THREE.Mesh(geo, M.dirt)); m.userData = { base, Li, Wi };
+    const body = box(Li - 0.12, 1, Wi - 0.12, new THREE.MeshStandardMaterial({ color: 0x6a5237, roughness: 1 }), 0, 0, 0); m.add(body);
     m.setLevel = (fill, heap, Hi, Hmax) => {
       const arr = geo.attributes.position, b = m.userData.base;
       for (let i = 0; i < arr.count; i++) {
@@ -447,128 +448,35 @@ function boot() {
         arr.setY(i, Math.max(0.05, lerp(lvl, Math.max(lvl * 0.15, mound), heap)));
       }
       arr.needsUpdate = true; geo.computeVertexNormals();
+      const bh = Math.max(0.03, lerp(fill * Hi, fill * Hi * 0.15, heap) - 0.08); body.scale.y = bh; body.position.y = bh / 2;
     };
     return m;
   }
 
-  // ---------------------------------------------------------------- backgrounds (built in code: driveway, job site, business lot)
-  const envs = {}; let envCur = null, envPick = null;
-  const ENV_DEFAULT = { 3: "biz", 6: "biz", 10: "site", 25: "home", 40: "site" };
-  function envMats() {
-    if (M.env) return M.env;
-    const mat = (o) => new THREE.MeshStandardMaterial(o);
-    const tx = (base, n, a, rx, ry, extra) => ctex(mkCanvas(256, 256, (g, w, h) => { g.fillStyle = base; g.fillRect(0, 0, w, h); speckle(g, w, h, n, a); if (extra) extra(g, w, h); }), rx, ry);
-    const rows = (g, w, h, n, c, lw = 2) => { g.strokeStyle = c; g.lineWidth = lw; for (let i = 0; i <= n; i++) { g.beginPath(); g.moveTo(0, (i * h) / n); g.lineTo(w, (i * h) / n); g.stroke(); } };
-    const cols = (g, w, h, n, c, lw = 2) => { g.strokeStyle = c; g.lineWidth = lw; for (let i = 0; i <= n; i++) { g.beginPath(); g.moveTo((i * w) / n, 0); g.lineTo((i * w) / n, h); g.stroke(); } };
-    const fade = new THREE.CanvasTexture(mkCanvas(256, 256, (g, w, h) => { const gr = g.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, w / 2); gr.addColorStop(0, "#fff"); gr.addColorStop(0.66, "#fff"); gr.addColorStop(1, "#000"); g.fillStyle = gr; g.fillRect(0, 0, w, h); }));
-    const gnd = (t) => mat({ map: t, alphaMap: fade, transparent: true, roughness: 1 });
-    const brick = (g, w, h, nr, nc, c) => { rows(g, w, h, nr, c, 2); g.strokeStyle = c; for (let r = 0; r < nr; r++) for (let k = 0; k <= nc; k++) { const x = ((k + (r % 2) * 0.5) * w) / nc; g.beginPath(); g.moveTo(x, (r * h) / nr); g.lineTo(x, ((r + 1) * h) / nr); g.stroke(); } };
-    M.env = {
-      grass: gnd(tx("#5d8a3a", 7000, 0.2, 34, 34, (g, w, h) => { for (let i = 0; i < 60; i++) { g.fillStyle = R0() > 0.5 ? "rgba(120,160,70,.25)" : "rgba(40,80,30,.25)"; g.beginPath(); g.arc(R0() * w, R0() * h, 6 + R0() * 22, 0, 7); g.fill(); } })),
-      dirtG: gnd(tx("#a08560", 6000, 0.16, 12, 12, (g, w, h) => { for (let i = 0; i < 50; i++) { g.fillStyle = R0() > 0.5 ? "rgba(150,125,90,.3)" : "rgba(95,75,50,.3)"; g.beginPath(); g.arc(R0() * w, R0() * h, 8 + R0() * 26, 0, 7); g.fill(); } g.strokeStyle = "rgba(70,55,38,.35)"; g.lineWidth = 7; g.setLineDash([5, 4]); [70, 96].forEach((y) => { g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(90, y - 30, 170, y + 34, 256, y); g.stroke(); }); })),
-      asphG: gnd(M.tAsph),
-      conc: mat({ map: tx("#bdbab2", 3000, 0.08, 6, 2, (g, w, h) => { g.strokeStyle = "rgba(80,80,75,.55)"; g.lineWidth = 3; g.strokeRect(0, 0, w, h); }), roughness: 0.95 }),
-      walk: mat({ map: tx("#c4c1ba", 3000, 0.08, 1, 18, (g, w, h) => { g.strokeStyle = "rgba(80,80,75,.55)"; g.lineWidth = 3; g.strokeRect(0, 0, w, h); }), roughness: 0.95 }),
-      road: mat({ map: M.tAsph, roughness: 1 }),
-      siding: mat({ map: tx("#dcd5c5", 800, 0.04, 2, 2, (g, w, h) => rows(g, w, h, 12, "rgba(90,80,60,.35)", 2)), roughness: 0.9 }),
-      roof: mat({ map: tx("#4b4743", 3000, 0.15, 4, 3, (g, w, h) => brick(g, w, h, 12, 8, "rgba(0,0,0,.35)")), roughness: 1 }),
-      fence: mat({ map: tx("#a47a4d", 1500, 0.1, 12, 1, (g, w, h) => cols(g, w, h, 5, "rgba(50,30,10,.55)", 3)), roughness: 0.9 }),
-      garage: mat({ map: tx("#f1efe9", 300, 0.03, 1, 1, (g, w, h) => { rows(g, w, h, 4, "rgba(90,90,90,.5)", 3); g.strokeStyle = "rgba(120,120,120,.4)"; g.lineWidth = 2; for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) g.strokeRect(c * 64 + 9, r * 64 + 10, 46, 44); }), roughness: 0.7 }),
-      stucco: mat({ map: tx("#cfc6b3", 5000, 0.07, 6, 2), roughness: 1 }),
-      cmu: mat({ map: tx("#a9a8a3", 2500, 0.12, 2, 2, (g, w, h) => brick(g, w, h, 8, 4, "rgba(60,60,58,.6)")), roughness: 1 }),
-      rollup: mat({ map: tx("#8f979c", 300, 0.04, 1, 1, (g, w, h) => rows(g, w, h, 26, "rgba(40,45,50,.5)", 2)), roughness: 0.5, metalness: 0.5 }),
-      osb: mat({ map: tx("#c9a66b", 4000, 0.16, 2, 2), roughness: 0.95 }),
-      glass: mat({ color: 0x31465a, roughness: 0.12, metalness: 0.7 }),
-      trim: mat({ color: 0xf4f2ec, roughness: 0.7 }), door: mat({ color: 0x072048, roughness: 0.6 }),
-      lumber: mat({ color: 0xdcb982, roughness: 0.9 }), cone: mat({ color: 0xf26a1b, roughness: 0.6 }), white: mat({ color: 0xf5f5f5, roughness: 0.6 }),
-      potty: mat({ color: 0x2c7fa0, roughness: 0.55 }), yellow: mat({ color: 0xf2c417, roughness: 0.5 }), black: mat({ color: 0x1d1f21, roughness: 0.7 }),
-      leaf1: mat({ color: 0x4d8438, roughness: 1, flatShading: true }), leaf2: mat({ color: 0x3c6f30, roughness: 1, flatShading: true }), trunk: mat({ color: 0x5b4028, roughness: 1 }),
-      link: new THREE.MeshStandardMaterial({ map: ctex(mkCanvas(64, 64, (g, w, h) => { g.strokeStyle = "rgba(205,210,215,.95)"; g.lineWidth = 2.2; for (let i = -64; i < 128; i += 16) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i + 64, 64); g.stroke(); g.beginPath(); g.moveTo(i + 64, 0); g.lineTo(i, 64); g.stroke(); } }), 10, 6), transparent: true, side: THREE.DoubleSide, roughness: 0.5, metalness: 0.6, alphaTest: 0.3 }),
-      dirtPile: mat({ color: 0x8a6c47, roughness: 1, flatShading: true }),
-    };
-    return M.env;
+  // ---------------------------------------------------------------- backgrounds: Champion's own photos of real Los Angeles job locations
+  // bx/by = the spot in the photo where the dumpster stands; k = photo width relative to the stage; mx = where the model sits across the stage
+  const bgEl = root.querySelector(".ls3d-bg");
+  const SCENES = {
+    alley: { bx: 0.6, by: 0.87, k: 1.15, mx: 0.5 },
+    jobsite: { bx: 0.4, by: 0.9, k: 1.15, mx: 0.5 },
+    street: { bx: 0.745, by: 0.845, k: 1.5, mx: 0.62, z: 1.15, az: [-0.8, 0.85] },  // the model hides the dumpster in the photo, so keep it broadside
+  };
+  const SCENE_FOR = { 3: "alley", 6: "alley", 10: "jobsite", 25: "street", 40: "jobsite" };
+  let sceneCur = null; const origin = new THREE.Vector3();
+  function setScene(size) {
+    const name = SCENE_FOR[size]; if (sceneCur && sceneCur.name === name) return;
+    sceneCur = { name, ...SCENES[name], ar: 4 / 3 };
+    bgEl.onload = () => { sceneCur.ar = bgEl.naturalWidth / bgEl.naturalHeight; kick(); };
+    bgEl.src = new URL("./img/scenes/" + name + ".jpg", import.meta.url).href;
   }
-  function buildEnv(kind) {
-    const E = envMats(), g = new THREE.Group(), rg = rngf(kind.length * 97);
-    const sec = { back: [0, -1], left: [-1, 0], right: [1, 0] }, secs = [];
-    const S = {}; Object.keys(sec).forEach((k) => { const sg = new THREE.Group(); g.add(sg); S[k] = sg; secs.push({ g: sg, dir: sec[k] }); });
-    const far = (m) => { m.castShadow = false; return m; };
-    const ground = (m) => { const c = new THREE.Mesh(new THREE.CircleGeometry(85, 72), m); c.rotation.x = -Math.PI / 2; c.receiveShadow = true; g.add(c); };
-    const cylY = (r0, r1, h, m, x, y, z, seg = 14) => { const c = sh(new THREE.Mesh(new THREE.CylinderGeometry(r0, r1, h, seg), m)); c.position.set(x, y + h / 2, z); return c; };
-    const tree = (p, x, z, s = 1) => { p.add(far(cylY(0.45 * s, 0.6 * s, 7 * s, E.trunk, x, 0, z, 8))); [[0, 10, 0, 5], [2.4, 8.4, 1, 3.6], [-2.2, 8.8, -1.2, 3.8], [0.4, 12.6, 0.6, 3.2]].forEach(([dx, y, dz, r], i) => { const f = far(sh(new THREE.Mesh(new THREE.IcosahedronGeometry(r * s, 1), i % 2 ? E.leaf2 : E.leaf1))); f.position.set(x + dx * s, y * s, z + dz * s); f.rotation.y = rg() * 6; p.add(f); }); };
-    const shrub = (p, x, z, r = 1.4) => { const f = sh(new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), rg() > 0.5 ? E.leaf1 : E.leaf2)); f.position.set(x, r * 0.7, z); f.scale.y = 0.8; p.add(f); };
-    const gable = (base, h, len, capM, sideM) => { const s = new THREE.Shape(); s.moveTo(-base / 2, 0); s.lineTo(base / 2, 0); s.lineTo(0, h); s.closePath(); return far(sh(new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: len, bevelEnabled: false }), [capM, sideM]))); };
-    const cone = (p, x, z) => { p.add(box(1.1, 0.1, 1.1, E.cone, x, 0, z)); p.add(cylY(0.08, 0.42, 2.1, E.cone, x, 0.1, z, 14)); p.add(cylY(0.2, 0.28, 0.45, E.white, x, 1.0, z, 14)); };
-
-    if (kind === "home") {
-      ground(E.grass);
-      g.add(box(47, 0.05, 18, E.conc, 4.5, 0, 0));                         // driveway, garage to street
-      g.add(box(5, 0.07, 110, E.walk, 30.5, 0, 0)); g.add(box(0.6, 0.35, 110, E.conc, 33.3, 0, 0)); g.add(box(60, 0.03, 130, E.road, 63.6, 0, 0));
-      const H = S.left;                                                     // the house, beyond the front of the dumpster
-      H.add(far(box(22, 10, 24, E.siding, -30, 0, 0))); H.add(far(box(0.2, 7.6, 16, E.garage, -18.9, 0, 0))); H.add(far(box(0.3, 8.1, 17, E.trim, -19.02, 0, 0)));
-      const r1 = gable(27, 6.5, 23.5, E.siding, E.roof); r1.rotation.y = Math.PI / 2; r1.position.set(-42, 10, 0); H.add(r1);
-      H.add(far(box(24, 10, 32, E.siding, -35, 0, -28)));
-      const r2 = gable(27, 6.5, 33.5, E.siding, E.roof); r2.position.set(-35, 10, -44.7); H.add(r2);
-      H.add(far(box(0.2, 7, 3.4, E.door, -22.9, 0.4, -15.5))); H.add(far(box(0.3, 7.5, 4.2, E.trim, -22.98, 0.4, -15.5))); H.add(box(3, 0.4, 5, E.conc, -21.5, 0, -15.5));
-      [-23.5, -34].forEach((z) => { H.add(far(box(0.2, 4.2, 6, E.glass, -22.9, 3.4, z))); H.add(far(box(0.3, 4.8, 6.6, E.trim, -22.98, 3.1, z))); });
-      [-19.5, -27, -30.5, -38].forEach((z) => shrub(H, -21, z, 1.3 + rg() * 0.4));
-      [[-18, 11.2, E.black], [-18, 13.4, E.leaf2]].forEach(([x, z, m]) => { H.add(box(2, 3.4, 2, m, x, 0, z)); });
-      const Bk = S.back;                                                    // side-yard fence and the neighbour's trees
-      Bk.add(box(63, 6, 0.25, E.fence, 8.5, 0, -14)); for (let x = -23; x <= 40; x += 8) Bk.add(box(0.45, 6.4, 0.45, E.fence, x, 0, -13.8));
-      tree(Bk, -6, -22, 1); tree(Bk, 14, -25, 1.2); tree(Bk, 31, -21, 0.9);
-      [-12, 2, 22].forEach((x) => shrub(Bk, x, -12, 1.2));
-      S.right.add(box(0.35, 3.6, 0.35, E.trunk, 28.5, 0, 11.5)); S.right.add(box(0.9, 0.8, 1.6, E.black, 28.5, 3.6, 11.5));
-    } else if (kind === "site") {
-      ground(E.dirtG);
-      [[-6, 0, 9, 0.2], [4, 0, -9.5, -0.1]].forEach(([x, y, z, r]) => { const p = box(8, 0.08, 4, E.osb, x, y, z); p.rotation.y = r; g.add(p); });
-      const Bk = S.back, z0 = -17, z1 = -37, y0 = 0.5, sh9 = 9;                // a house being framed
-      Bk.add(box(48, y0, 22, E.conc, 0, 0, -27));
-      const studs = []; for (let x = -23; x <= 23.01; x += 1.33) { if (!(x > -4 && x < -0.5) && !(x > 9 && x < 15)) studs.push([x, z0]); studs.push([x, z1]); } for (let z = z0 - 1.33; z > z1; z -= 1.33) { studs.push([-23, z]); studs.push([23, z]); if (z < -24) studs.push([4, z]); }
-      const sm = new THREE.InstancedMesh(new THREE.BoxGeometry(0.14, sh9, 0.3), E.lumber, studs.length), o = new THREE.Object3D();
-      studs.forEach((p, i) => { o.position.set(p[0], y0 + sh9 / 2, p[1]); o.updateMatrix(); sm.setMatrixAt(i, o.matrix); }); sm.receiveShadow = true; Bk.add(sm);
-      [z0, z1].forEach((z) => { Bk.add(far(box(46.3, 0.3, 0.32, E.lumber, 0, y0 + sh9, z))); Bk.add(far(box(46.3, 0.15, 0.32, E.lumber, 0, y0, z))); });
-      [-23, 23].forEach((x) => Bk.add(far(box(0.32, 0.3, 20, E.lumber, x, y0 + sh9, -27))));
-      Bk.add(far(box(3.8, 0.8, 0.32, E.lumber, -2.25, y0 + 7, z0))); Bk.add(far(box(6.3, 0.8, 0.32, E.lumber, 12, y0 + 6.4, z0))); Bk.add(far(box(6.3, 0.2, 0.32, E.lumber, 12, y0 + 2.8, z0)));
-      [[-21, 4], [-17, 4], [-13, 4], [19, 4]].forEach(([x]) => Bk.add(far(box(4, 8, 0.12, E.osb, x, y0 + 0.5, z0 + 0.2))));
-      const raf = []; for (let x = -23; x <= 23.01; x += 3.83) raf.push(x);
-      const rm = new THREE.InstancedMesh(new THREE.BoxGeometry(0.14, 0.32, 11.6), E.lumber, raf.length * 2), cm = new THREE.InstancedMesh(new THREE.BoxGeometry(0.14, 0.3, 20.4), E.lumber, raf.length);
-      raf.forEach((x, i) => { [1, -1].forEach((s, k) => { o.position.set(x, y0 + sh9 + 2.75, -27 + s * 5); o.rotation.set(s * 0.4636, 0, 0); o.updateMatrix(); rm.setMatrixAt(i * 2 + k, o.matrix); }); o.rotation.set(0, 0, 0); o.position.set(x, y0 + sh9 + 0.3, -27); o.updateMatrix(); cm.setMatrixAt(i, o.matrix); }); Bk.add(rm, cm);
-      const Lf = S.left;                                                    // temporary fence, portable toilet, spoil pile
-      for (let z = -12; z < 28; z += 8) { const pl = new THREE.Mesh(new THREE.PlaneGeometry(7.6, 6), E.link); pl.rotation.y = Math.PI / 2; pl.position.set(-27, 3.1, z + 4); Lf.add(pl); Lf.add(cylY(0.08, 0.08, 6.4, M.steelLt, -27, 0, z, 8)); Lf.add(box(0.8, 0.25, 2, E.conc, -27, 0, z)); const tb = cylY(0.06, 0.06, 7.6, M.steelLt, -27, 0, z + 4, 6); tb.rotation.x = Math.PI / 2; tb.position.y = 6.1; Lf.add(tb); }
-      Lf.add(box(4, 7.4, 4, E.potty, -21, 0, -10)); Lf.add(box(4.3, 0.5, 4.3, E.white, -21, 7.4, -10)); Lf.add(box(0.1, 6, 2.6, E.white, -18.95, 0.6, -10));
-      const pile = sh(new THREE.Mesh(lump(new THREE.ConeGeometry(7, 4.5, 14, 4), 0.22, rg), E.dirtPile)); pile.position.set(-17, 2.2, 15); Lf.add(pile);
-      const Rt = S.right;                                                   // lumber and block deliveries
-      Rt.add(box(10, 0.35, 0.35, E.lumber, 24, 0, -12)); Rt.add(box(10, 0.35, 0.35, E.lumber, 24, 0, -9)); Rt.add(box(10, 2.2, 4, M.ply, 24, 0.35, -10.5)); Rt.add(box(10, 0.9, 3.6, E.lumber, 24, 2.55, -10.5));
-      Rt.add(box(4, 0.4, 4, E.lumber, 26, 0, 11)); Rt.add(box(3.8, 3, 3.8, E.cmu, 26, 0.4, 11));
-      [[-15, 9.5], [16.5, 9.5], [16.5, -9.5]].forEach(([x, z]) => cone(g, x, z));
-    } else {
-      ground(E.asphG);
-      for (let x = -27; x <= 27; x += 9) g.add(box(0.35, 0.02, 17, E.white, x, 0, 19));
-      const Bk = S.back, zw = -7.2;                                            // back wall of the building
-      Bk.add(far(box(90, 17, 1, E.stucco, 0, 0, zw - 0.5))); Bk.add(far(box(90.4, 0.8, 1.4, E.door, 0, 17, zw - 0.5))); Bk.add(far(box(90, 2.2, 0.1, E.cmu, 0, 0, zw + 0.04)));
-      Bk.add(far(box(12, 11, 0.2, E.rollup, -17, 0, zw + 0.1))); Bk.add(far(box(12.8, 0.6, 0.4, E.trim, -17, 11, zw + 0.1)));
-      [-23.6, -10.4].forEach((x) => Bk.add(cylY(0.28, 0.28, 3.6, E.yellow, x, 0, zw + 1.6)));
-      Bk.add(far(box(3.4, 7.2, 0.2, E.door, 13, 0, zw + 0.1))); Bk.add(far(box(4, 7.6, 0.12, E.trim, 13, 0, zw + 0.06))); Bk.add(far(box(1.2, 0.5, 0.7, E.black, 13, 8.4, zw + 0.35)));
-      Bk.add(far(box(0.4, 17, 0.4, E.trim, 25, 0, zw + 0.2)));
-      [1, -1].forEach((s) => { Bk.add(box(0.7, 6, 4.2, E.cmu, s * 6.2, 0, zw + 2.1)); });
-      const Lf = S.left; for (let i = 0; i < 5; i++) { const p = box(4, 0.45, 3.4, E.lumber, -13, i * 0.5, -3.4); p.rotation.y = (rg() - 0.5) * 0.15; Lf.add(p); }
-    }
-    g.userData.secs = secs; g.visible = false; scene.add(g);
-    return g;
-  }
-  function setEnv(kind, picked) {
-    if (picked) envPick = kind;
-    if (!envs[kind]) envs[kind] = buildEnv(kind);
-    Object.values(envs).forEach((e) => (e.visible = false));
-    envCur = envs[kind]; envCur.visible = true;
-    root.querySelectorAll(".ls-view [data-scene]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.scene === kind)));
-    kick();
-  }
-  // big backdrop pieces step aside when the camera swings round to their side
-  function updateEnv() {
-    if (!envCur) return;
-    const cam = camera.position, len = Math.hypot(cam.x, cam.z) || 1;
-    envCur.userData.secs.forEach((s) => (s.g.visible = (cam.x * s.dir[0] + cam.z * s.dir[1]) / len < 0.5));
+  function limitAz() { if (sceneCur && sceneCur.az) goal.az = clamp(goal.az, sceneCur.az[0], sceneCur.az[1]); else if (Math.abs(goal.az) > 50) goal.az = view.az = goal.az % (Math.PI * 2); }
+  function placeBg() {
+    if (!sceneCur) return;
+    const W = stage.clientWidth, H = stage.clientHeight, v = origin.set(0, 0, 0).project(camera);
+    const sx = (v.x * 0.5 + 0.5) * W, sy = (-v.y * 0.5 + 0.5) * H;
+    const iw = Math.max(sceneCur.k * W, H * sceneCur.ar * 1.08), ih = iw / sceneCur.ar;
+    const left = clamp(sx - sceneCur.bx * iw, W - iw, 0), top = clamp(sy - sceneCur.by * ih, H - ih, 0);
+    bgEl.style.width = iw + "px"; bgEl.style.transform = `translate(${left.toFixed(1)}px,${top.toFixed(1)}px)`;
   }
 
   // ---------------------------------------------------------------- state
@@ -599,17 +507,17 @@ function boot() {
   }
 
   // ---------------------------------------------------------------- camera
-  const view = { az: 0.5, el: 0.52, dist: 40, tx: 0, ty: 2, tz: 0 };
+  const view = { az: 0.5, el: 0.24, dist: 40, tx: 0, ty: 2, tz: 0 };
   const goal = { ...view };
-  const PRESET = { three: [0.52, 0.5, 1], side: [0.04, 0.16, 1.15], top: [0.3, 1.17, 1.05] };
+  const PRESET = { three: [0.5, 0.24, 1], side: [0.04, 0.1, 1.1], top: [0.42, 0.55, 1.05] };
   let presetMul = 1;
   function fit() {
     if (!cur) return;
     const { sp } = cur, w = stage.clientWidth || 800, h = stage.clientHeight || 500, asp = w / h;
-    camera.aspect = asp; camera.updateProjectionMatrix();
+    camera.aspect = asp; camera.filmOffset = sceneCur ? -(sceneCur.mx - 0.5) * camera.getFilmWidth() * 2 * Math.tan((camera.fov * Math.PI) / 360) * asp : 0; camera.updateProjectionMatrix();
     const r = 0.5 * Math.hypot(sp.L, sp.W, sp.H * 2.0) + (sp.kind === "fl" ? 2.8 : 2.0);
     const vf = (camera.fov * Math.PI) / 180, hf = 2 * Math.atan(Math.tan(vf / 2) * asp);
-    goal.dist = (r / Math.sin(Math.min(vf, hf) / 2)) * 0.55 * presetMul * (state.mode === "wrong" ? 1.18 : 1);
+    goal.dist = (r / Math.sin(Math.min(vf, hf) / 2)) * 0.55 * presetMul * (state.mode === "wrong" ? 1.18 : 1) * ((sceneCur && sceneCur.z) || 1);
     goal.ty = sp.H * 0.55 + 0.4; goal.tx = 0; goal.tz = 0;
   }
   function setPreset(k) { const p = PRESET[k]; goal.az = p[0]; goal.el = p[1]; presetMul = p[2]; fit(); root.querySelectorAll(".ls-view [data-view]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.view === k))); kick(); }
@@ -671,7 +579,7 @@ function boot() {
   function showSize(c) {
     Object.values(cache).forEach((x) => (x.bin.visible = x === c));
     cur = c; fit(); Object.assign(view, { dist: goal.dist, ty: goal.ty }); // snap framing
-    setEnv(envPick || ENV_DEFAULT[state.size]);
+    setScene(state.size); limitAz(); fit();
     document.dispatchEvent(new Event("ls3d-size"));
   }
 
@@ -755,7 +663,6 @@ function boot() {
   root.querySelector(".ls-next").addEventListener("click", () => { stop(); go(Math.min(steps() - 1, state.step + 1), true); });
   dotsEl.addEventListener("click", (e) => { const b = e.target.closest(".ls-dot"); if (b) { stop(); go(+b.dataset.step, false); } });
   root.querySelectorAll(".ls-view [data-view]").forEach((b) => b.addEventListener("click", () => setPreset(b.dataset.view)));
-  root.querySelectorAll(".ls-view [data-scene]").forEach((b) => b.addEventListener("click", () => cur && setEnv(b.dataset.scene, true)));
   const cutBtn = root.querySelector(".ls-cut");
   cutBtn.addEventListener("click", () => { cutaway = !cutaway; cutBtn.setAttribute("aria-pressed", String(cutaway)); kick(); });
 
@@ -763,10 +670,10 @@ function boot() {
   let drag = null;
   canvas.style.touchAction = "pan-y";
   canvas.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, y: e.clientY, touch: e.pointerType === "touch" }; canvas.setPointerCapture(e.pointerId); if (hint) hint.classList.add("gone"); });
-  canvas.addEventListener("pointermove", (e) => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; goal.az -= dx * 0.008; if (!drag.touch) goal.el = clamp(goal.el + dy * 0.006, 0.08, 1.45); view.az = goal.az; view.el = goal.el; kick(); });
+  canvas.addEventListener("pointermove", (e) => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; goal.az -= dx * 0.008; limitAz(); if (!drag.touch) goal.el = clamp(goal.el + dy * 0.006, 0.03, 0.75); view.az = goal.az; view.el = goal.el; kick(); });
   const endDrag = () => { drag = null; };
   canvas.addEventListener("pointerup", endDrag); canvas.addEventListener("pointercancel", endDrag);
-  canvas.addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") goal.az += 0.15; else if (e.key === "ArrowRight") goal.az -= 0.15; else return; kick(); });
+  canvas.addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") goal.az += 0.15; else if (e.key === "ArrowRight") goal.az -= 0.15; else return; limitAz(); kick(); });
   canvas.tabIndex = 0;
 
   // ---------------------------------------------------------------- render loop
@@ -815,8 +722,8 @@ function boot() {
     camera.position.set(view.tx + view.dist * Math.sin(view.az) * ce, view.ty + view.dist * Math.sin(view.el), view.tz + view.dist * Math.cos(view.az) * ce);
     camera.lookAt(view.tx, view.ty, view.tz);
     if (updateWalls(dt)) busy = true;
-    updateEnv();
     renderer.render(scene, camera);
+    placeBg();
     placeLabels();
     if (!stage.classList.contains("shown")) stage.classList.add("shown");
     if ((busy || drag || labels.some((l) => l.el.style.opacity === "0")) && visible) raf = requestAnimationFrame(frame);
@@ -831,11 +738,12 @@ function boot() {
     if (started) return; started = true;
     stage.classList.add("loading");
     try { await loadAssets(); } catch (e) { stage.classList.add("nogl"); return; }
+    const catcher = new THREE.Mesh(new THREE.CircleGeometry(90, 48), new THREE.ShadowMaterial({ opacity: 0.42 })); catcher.rotation.x = -Math.PI / 2; catcher.receiveShadow = true; scene.add(catcher);
     resize();
     await setSize(25, false);
     const io = new IntersectionObserver((es) => { if (es[0].isIntersecting && state.step < 0 && state.mode === "right" && !state.playing) { play(); io.disconnect(); } }, { threshold: 0.6 });
     io.observe(stage);
-    window.__ls = { state, view, goal, setSize, setMode, go, play, stop, showWrong: () => showWrong(cur), skip: () => { anims.splice(0).forEach((a) => { a.fn(1, !a.started); }); kick(); }, setPreset, setEnv, kick, THREE, camera, scene, cache, get cur() { return cur; } };
+    window.__ls = { state, view, goal, setSize, setMode, go, play, stop, showWrong: () => showWrong(cur), skip: () => { anims.splice(0).forEach((a) => { a.fn(1, !a.started); }); kick(); }, setPreset, kick, THREE, camera, scene, cache, get cur() { return cur; } };
   }
   const so = new IntersectionObserver((es) => { if (es[0].isIntersecting) { so.disconnect(); start(); } }, { rootMargin: "400px" });
   so.observe(stage);

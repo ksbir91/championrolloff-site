@@ -296,3 +296,4 @@ input:focus,select:focus,textarea:focus{border-color:var(--ink);outline:none}
 .ls-sep{width:1px;align-self:stretch;background:var(--line);margin:0 4px}.ls-lbl{align-self:center;font:700 13px Barlow,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:#55616c}
 .ls3d{background:linear-gradient(180deg,#9cc4ea 0%,#cfe3f4 45%,#e8eff5 100%)}
 @media(max-width:600px){.ls-sep{display:none}.ls-lbl{flex-basis:100%;text-align:center}}
+.ls3d-bg{position:absolute;left:0;top:0;max-width:none;height:auto;transform-origin:0 0;will-change:transform;z-index:0;opacity:0;transition:opacity .4s}.ls3d.shown .ls3d-bg{opacity:1}.ls3d canvas{z-index:1}.ls3d-labels,.ls3d-hint,.ls3d-load{z-index:2}
