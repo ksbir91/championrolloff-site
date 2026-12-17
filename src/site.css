@@ -293,3 +293,6 @@ input:focus,select:focus,textarea:focus{border-color:var(--ink);outline:none}
 .ls-stage{padding:0}
 @media(max-width:600px){.ls3d-note{font-size:14px}.ls3d{height:clamp(340px,96vw,440px)}}
 .ls3d-note.fixed{left:50%;top:12px;transform:translateX(-50%)}
+.ls-sep{width:1px;align-self:stretch;background:var(--line);margin:0 4px}.ls-lbl{align-self:center;font:700 13px Barlow,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:#55616c}
+.ls3d{background:linear-gradient(180deg,#9cc4ea 0%,#cfe3f4 45%,#e8eff5 100%)}
+@media(max-width:600px){.ls-sep{display:none}.ls-lbl{flex-basis:100%;text-align:center}}
